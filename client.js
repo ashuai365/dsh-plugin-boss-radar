@@ -5,7 +5,7 @@ window.__ModuleLoader__.load({
     const panel = 'boss-radar'
     const API = '/api/boss-radar'
     const DEFAULT_LABEL = '招聘雷达'
-    const LABEL_PRESETS = ['行业情报', '资料库', '收藏夹', '工作台']
+    const LABEL_PRESETS = ['行业情报', '资料库', '收藏夹', '工作台', '学习笔记', '数据看板']
 
     let uiLabel = DEFAULT_LABEL
     let uiTitle = DEFAULT_LABEL
@@ -867,6 +867,20 @@ window.__ModuleLoader__.load({
         }
       }
 
+      const resetUi = async () => {
+        setUiSaving(true)
+        setUiError('')
+        try {
+          const result = await call('.settings', { label: '', title: '' })
+          applyDisguise(result?.settings || { label: DEFAULT_LABEL, title: DEFAULT_LABEL })
+          setUiOpen(false)
+        } catch (cause) {
+          setUiError(cause instanceof Error ? cause.message : String(cause))
+        } finally {
+          setUiSaving(false)
+        }
+      }
+
       const stats = data?.stats
       const lastRunText = stats?.lastRunAt ? `上次采集 ${shortDate(stats.lastRunAt)} ${new Date(stats.lastRunAt).toTimeString().slice(0, 5)}（${dayText(stats.lastRunAt)}）` : '还没有采集过'
       const sub = stats
@@ -891,7 +905,7 @@ window.__ModuleLoader__.load({
                 onClick: () => setLoginOpen(true),
               }, h('i', { className: 'br-dot' }), label)
             })(),
-            h('button', { className: 'br-btn ghost', onClick: openUi, title: '改这个入口的显示名称' }, '名称'),
+            h('button', { className: 'br-btn ghost', onClick: openUi, title: '换个名字，免得同事瞄一眼就知道你在看机会' }, '换个名字'),
             h('button', { className: 'br-btn', onClick: refresh, disabled: loading }, loading ? '刷新中…' : '刷新'),
             h('button', { className: 'br-btn primary', onClick: () => setTab('runs') }, '怎么采集'))),
         data?.settings && data.settings.login && data.settings.login.ok !== true
@@ -937,10 +951,10 @@ window.__ModuleLoader__.load({
         uiOpen
           ? h('div', { className: 'br-modal', onMouseDown: event => { if (event.target === event.currentTarget) setUiOpen(false) } },
             h('div', { className: 'br-modal-card' },
-              h('h2', null, '入口名称'),
-              h('div', { className: 'br-sub' }, '只改这个功能在左侧栏和页面标题上的叫法，数据与其他插件互不影响。'),
+              h('h2', null, '换个名字'),
+              h('div', { className: 'br-sub' }, '开会、投屏，或者同事路过瞄一眼的时候，左侧栏写着「招聘雷达」等于把「我在看机会」摆在脸上。换个「行业情报」「资料库」这样的日常功能名，看着是个正经工具，功能和数据一样都不少。'),
               h('div', { className: 'br-field' },
-                h('label', null, '左侧栏名称'),
+                h('label', null, '左侧栏显示的名字'),
                 h('input', {
                   value: uiDraftLabel,
                   maxLength: 12,
@@ -954,7 +968,7 @@ window.__ModuleLoader__.load({
                   onClick: () => setUiDraftLabel(preset),
                 }, preset))),
               h('div', { className: 'br-field' },
-                h('label', null, '页面标题（留空就跟左侧栏一致）'),
+                h('label', null, '页面里的标题（留空就跟左侧栏一致）'),
                 h('input', {
                   value: uiDraftTitle,
                   maxLength: 16,
@@ -962,8 +976,10 @@ window.__ModuleLoader__.load({
                   onChange: event => setUiDraftTitle(event.target.value),
                 })),
               uiError ? h('div', { className: 'br-warn', style: { padding: '0 0 8px' } }, uiError) : null,
+              h('div', { className: 'br-note', style: { margin: '2px 0 10px' } }, '只改叫法：采集、数据和登录状态都不动。想换回原来的名字，点「恢复默认」。'),
               h('div', { className: 'br-formfoot' },
                 h('button', { className: 'br-btn primary', onClick: saveUi, disabled: uiSaving }, uiSaving ? '保存中…' : '保存'),
+                h('button', { className: 'br-btn ghost', onClick: resetUi, disabled: uiSaving }, '恢复默认'),
                 h('button', { className: 'br-btn', onClick: () => setUiOpen(false) }, '取消'))))
           : null)
     }
