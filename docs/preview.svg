@@ -10,7 +10,7 @@
   <rect x="16" y="14" width="608" height="272" rx="12" fill="#7f8ea3" fill-opacity="0.08" stroke="#7f8ea3" stroke-opacity="0.35"/>
 
   <!-- header -->
-  <text x="32" y="42" font-size="13" font-weight="600" fill="#5b6675">招聘雷达</text>
+  <text x="32" y="42" font-size="13" font-weight="600" fill="#5b6675">求职雷达</text>
   <rect x="486" y="28" width="58" height="20" rx="10" fill="#2bb3a3" fill-opacity="0.16" stroke="#2bb3a3" stroke-opacity="0.45"/>
   <circle cx="497" cy="38" r="3" fill="#2bb3a3"/>
   <text x="505" y="42" font-size="8.5" fill="#2bb3a3">BOSS 已登录</text>

@@ -271,7 +271,7 @@ export function defaultSpec(at = Date.now()) {
   }
 }
 
-export const DEFAULT_LABEL = '招聘雷达'
+export const DEFAULT_LABEL = '求职雷达'
 
 function emptyData() {
   const at = Date.now()

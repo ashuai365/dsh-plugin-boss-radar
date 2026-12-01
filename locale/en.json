@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Boss Radar",
-    "description": "A personal job radar: collects BOSS Zhipin postings for the keywords and cities you track with your local Chrome, groups them by business direction, and shows first-seen time plus recruiter activity. Sign-in happens by QR code inside the panel; data stays on this machine.",
+    "title": "Job Radar",
+    "description": "A personal job radar: collects BOSS Zhipin postings for the keywords and cities you track using your local Chrome, groups them by business direction, and shows first-seen time plus recruiter activity. Sign-in is by QR code inside the panel; data stays on this machine.",
     "detail": "README.md"
   }
 }

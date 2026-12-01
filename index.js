@@ -242,9 +242,9 @@ function renderToolResult(value) {
     const login = value.login || {}
     if (login.ok) return `BOSS 账号已登录${login.name ? `（${login.name}）` : ''}，可以直接采集。`
     if (login.reason === 'verify') {
-      return 'BOSS 现在返回的是安全验证页（当前 IP 被判定异常访问，需要人点验证）：请让用户点左侧栏「招聘雷达」右上角「连接 BOSS」，在弹出的面板里把安全验证点掉、再扫码登录，然后回我一声。停下来等用户，不要自己反复刷新或换页面。'
+      return 'BOSS 现在返回的是安全验证页（当前 IP 被判定异常访问，需要人点验证）：请让用户点左侧栏「求职雷达」右上角「连接 BOSS」，在弹出的面板里把安全验证点掉、再扫码登录，然后回我一声。停下来等用户，不要自己反复刷新或换页面。'
     }
-    return 'BOSS 账号未登录：请让用户点左侧栏「招聘雷达」右上角「连接 BOSS」，在弹出的面板里直接扫码登录（画面就在面板里，不用开别的浏览器），登录好回我一声。说完就停下来等用户，不要自己反复打开或切换 BOSS 页面。'
+    return 'BOSS 账号未登录：请让用户点左侧栏「求职雷达」右上角「连接 BOSS」，在弹出的面板里直接扫码登录（画面就在面板里，不用开别的浏览器），登录好回我一声。说完就停下来等用户，不要自己反复打开或切换 BOSS 页面。'
   }
   if (value.operation === 'spec') {
     return `关注条件已保存：${value.spec?.name ?? ''}（${value.spec?.id ?? ''}）`
@@ -258,7 +258,7 @@ function registerTool(ctx, store) {
   return ctx.tools.register({
     name: 'boss_radar',
     description: [
-      'BOSS 招聘雷达：保存和查询从 BOSS 直聘采集来的岗位数据。',
+      'BOSS 求职雷达：保存和查询从 BOSS 直聘采集来的岗位数据。',
       'operation=state 读关注条件+岗位+统计；jobs 按条件筛选；ingest 批量写入；spec 新建/修改关注条件；',
       'collect 直接采一轮（插件自带的采集浏览器会自己打开列表页和详情页，返回新增/更新条数）；',
       'login 检查登录状态（未登录时把登录页留在面板里）；browse 手动打开页面或执行页面脚本；reset 清空。',

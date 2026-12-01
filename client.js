@@ -4,7 +4,7 @@ window.__ModuleLoader__.load({
     const { createElement: h, useCallback, useEffect, useMemo, useRef, useState } = require('react')
     const panel = 'boss-radar'
     const API = '/api/boss-radar'
-    const DEFAULT_LABEL = '招聘雷达'
+    const DEFAULT_LABEL = '求职雷达'
     const LABEL_PRESETS = ['行业情报', '资料库', '收藏夹', '工作台', '学习笔记', '数据看板']
 
     let uiLabel = DEFAULT_LABEL
@@ -76,7 +76,7 @@ window.__ModuleLoader__.load({
         hint: '点「连接 BOSS」，在面板里扫一次码，不用打开别的浏览器。',
       },
       {
-        title: '再说一句「更新招聘雷达」',
+        title: '再说一句「更新求职雷达」',
         hint: '我在对话里按关注条件翻 BOSS，抓岗位、薪资和招聘者活跃度。',
       },
       {
@@ -85,7 +85,7 @@ window.__ModuleLoader__.load({
       },
       {
         title: '想定时就再补一句',
-        hint: '比如「每天早上 9 点更新招聘雷达」，我会建一个定时任务，到点自动采一轮。',
+        hint: '比如「每天早上 9 点更新求职雷达」，我会建一个定时任务，到点自动采一轮。',
       },
     ]
 
@@ -337,15 +337,15 @@ window.__ModuleLoader__.load({
     function EmptyState({ onGuide }) {
       const [copied, setCopied] = useState(false)
       async function copyPrompt() {
-        const ok = await copyText('更新招聘雷达')
+        const ok = await copyText('更新求职雷达')
         setCopied(ok)
         setTimeout(() => setCopied(false), 2000)
       }
       return h('div', { className: 'br-empty' },
         h('b', null, '还没有岗位数据'),
-        h('p', null, '招聘雷达不会自己去抓 BOSS —— 由我在对话里用浏览器采集，再把结果存进来。第一次用先登录 BOSS，之后一句「更新招聘雷达」就能跑一轮。'),
+        h('p', null, '求职雷达不会自己去抓 BOSS —— 由我在对话里用浏览器采集，再把结果存进来。第一次用先登录 BOSS，之后一句「更新求职雷达」就能跑一轮。'),
         h('div', { style: { display: 'flex', gap: '8px', marginTop: '4px' } },
-          h('button', { className: 'br-btn primary', onClick: copyPrompt }, copied ? '已复制，去对话里粘贴' : '复制：更新招聘雷达'),
+          h('button', { className: 'br-btn primary', onClick: copyPrompt }, copied ? '已复制，去对话里粘贴' : '复制：更新求职雷达'),
           h('button', { className: 'br-btn', onClick: onGuide }, '看采集说明')))
     }
     function JobDetail({ job, onClose, onPrev, onNext, hasPrev, hasNext }) {
@@ -542,7 +542,7 @@ window.__ModuleLoader__.load({
       const [copied, setCopied] = useState(false)
       const runs = data.runs || []
       async function copyPrompt() {
-        const ok = await copyText('更新招聘雷达')
+        const ok = await copyText('更新求职雷达')
         setCopied(ok)
         setTimeout(() => setCopied(false), 2000)
       }
@@ -553,7 +553,7 @@ window.__ModuleLoader__.load({
             h('i', null, index + 1),
             h('div', null, h('div', { style: { fontSize: '12px' } }, step.title), h('p', null, step.hint)))),
           h('div', { style: { display: 'flex', gap: '8px', marginTop: '10px' } },
-            h('button', { className: 'br-btn primary', onClick: copyPrompt }, copied ? '已复制，去对话里粘贴' : '复制：更新招聘雷达')),
+            h('button', { className: 'br-btn primary', onClick: copyPrompt }, copied ? '已复制，去对话里粘贴' : '复制：更新求职雷达')),
           h('div', { className: 'br-risk' },
             h('b', null, '使用提醒与免责声明'),
             h('div', null, '本插件是个人自用的辅助工具，与 BOSS 直聘官方无关，不修改、也不绕过 BOSS 的登录和风控机制。'),
@@ -952,7 +952,7 @@ window.__ModuleLoader__.load({
           ? h('div', { className: 'br-modal', onMouseDown: event => { if (event.target === event.currentTarget) setUiOpen(false) } },
             h('div', { className: 'br-modal-card' },
               h('h2', null, '换个名字'),
-              h('div', { className: 'br-sub' }, '开会、投屏，或者同事路过瞄一眼的时候，左侧栏写着「招聘雷达」等于把「我在看机会」摆在脸上。换个「行业情报」「资料库」这样的日常功能名，看着是个正经工具，功能和数据一样都不少。'),
+              h('div', { className: 'br-sub' }, '开会、投屏，或者同事路过瞄一眼的时候，左侧栏写着「求职雷达」等于把「我在看机会」摆在脸上。换个「行业情报」「资料库」这样的日常功能名，看着是个正经工具，功能和数据一样都不少。'),
               h('div', { className: 'br-field' },
                 h('label', null, '左侧栏显示的名字'),
                 h('input', {
