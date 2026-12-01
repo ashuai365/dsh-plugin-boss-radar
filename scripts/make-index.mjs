@@ -2,8 +2,12 @@
  * 生成 DSH 插件索引（format 1）。
  *
  * 用法：
- *   node scripts/make-index.mjs            # 用当前 git HEAD 生成 market/index.json
- *   node scripts/make-index.mjs --npm      # 版本来源写 npm（需已发布到 npm）
+ *   node scripts/make-index.mjs --ref v0.1.1   # 索引指向某个 tag / 提交（发版就该这么做）
+ *   node scripts/make-index.mjs                # 不传 --ref 时用当前 HEAD
+ *   node scripts/make-index.mjs --npm          # 版本来源写 npm（需已发布到 npm）
+ *
+ * 注意：同一个 version 只能指向一个提交。文档、截图这类不升版本的提交
+ * 不要重新指向 HEAD，否则市场会把它显示成「有新提交（未发版）」。
  *
  * 生成的 market/ 目录可以直接丢到 GitHub Pages / 任意静态主机，
  * 然后把 https://…/market/index.json 添加为 Discover 的索引源。
@@ -30,11 +34,14 @@ const en = readMeta('locale/en.json')
 
 const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim()
 
+const refIndex = process.argv.indexOf('--ref')
+const ref = refIndex >= 0 ? process.argv[refIndex + 1] : 'HEAD'
+
 const commit = (() => {
   try {
-    return git('rev-parse', 'HEAD')
+    return git('rev-parse', `${ref}^{commit}`)
   } catch {
-    throw new Error('这个目录还不是 git 仓库：先 git init / 提交，再生成索引。')
+    throw new Error(`解析不了 ref「${ref}」：确认这个 tag / 提交存在，且目录是 git 仓库。`)
   }
 })()
 
@@ -47,7 +54,7 @@ const repositoryUrl = (() => {
   }
 })()
 
-const publishTimestamp = Number(git('show', '-s', '--format=%ct', 'HEAD')) || Math.floor(Date.now() / 1000)
+const publishTimestamp = Number(git('show', '-s', '--format=%ct', commit)) || Math.floor(Date.now() / 1000)
 
 const engineDsh = pkg.engines?.dsh
 
