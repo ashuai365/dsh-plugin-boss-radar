@@ -1,18 +1,18 @@
 {
   "format": 1,
   "title": {
-    "en": "Boss Radar",
-    "zh": "招聘雷达"
+    "en": "Job Radar",
+    "zh": "求职雷达"
   },
   "plugins": [
     {
       "name": "dsh-plugin-boss-radar",
       "title": {
-        "en": "Boss Radar",
-        "zh": "招聘雷达"
+        "en": "Job Radar",
+        "zh": "求职雷达"
       },
       "description": {
-        "en": "A personal job radar: collects BOSS Zhipin postings for the keywords and cities you track with your local Chrome, groups them by business direction, and shows first-seen time plus recruiter activity. Sign-in happens by QR code inside the panel; data stays on this machine.",
+        "en": "A personal job radar: collects BOSS Zhipin postings for the keywords and cities you track using your local Chrome, groups them by business direction, and shows first-seen time plus recruiter activity. Sign-in is by QR code inside the panel; data stays on this machine.",
         "zh": "给自己的岗位雷达：用本机 Chrome 采集 BOSS 直聘上关注的关键词与城市，按业务方向归类，标出首次发现时间与招聘者活跃度；登录在面板里扫码完成，数据只存在本机。"
       },
       "icon": "icons/icon.svg",
@@ -23,12 +23,12 @@
       },
       "versions": [
         {
-          "version": "0.1.1",
-          "publishTimestamp": 1796118981,
+          "version": "0.1.2",
+          "publishTimestamp": 1796128624,
           "source": {
             "type": "git",
             "url": "https://github.com/ashuai365/dsh-plugin-boss-radar",
-            "commit": "f631ff2ee240abb8117a9e207a988c5a715746bb"
+            "commit": "f5aab05df2877983a1ae2bdb412c4c5c17ee5d7e"
           },
           "engines": {
             "dsh": ">=0.2.2-rc.1"
