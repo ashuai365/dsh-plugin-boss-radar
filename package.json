@@ -1,0 +1,59 @@
+{
+  "name": "dsh-plugin-boss-radar",
+  "version": "0.1.0",
+  "private": false,
+  "description": "给自己的岗位雷达：用本机 Chrome 采集 BOSS 直聘上关注的关键词与城市，按业务方向归类，标出首次发现时间与招聘者活跃度；登录在面板里扫码完成，数据只留在本机。",
+  "type": "module",
+  "license": "MIT",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "cordis",
+    "plugin",
+    "jobs",
+    "boss",
+    "radar"
+  ],
+  "engines": {
+    "node": "^22.19.0 || >=24.0.0",
+    "dsh": ">=0.2.2-rc.1"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-layout"
+      ]
+    },
+    "compatibility": {
+      "dshReleases": {
+        "0.2.2-rc.1+": "compatible",
+        "0.2.3-alpha.2+": "compatible"
+      }
+    }
+  },
+  "files": [
+    "index.js",
+    "store.js",
+    "browser.js",
+    "client.js",
+    "cordis.patch.yml",
+    "icon.svg",
+    "skill.md",
+    "README.md",
+    "LICENSE",
+    "locale/*.json",
+    "docs"
+  ]
+}

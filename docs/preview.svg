@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" font-family="-apple-system, 'PingFang SC', 'Segoe UI', sans-serif">
+  <defs>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3d7bfd"/>
+      <stop offset="1" stop-color="#2bb3a3"/>
+    </linearGradient>
+  </defs>
+
+  <!-- panel frame -->
+  <rect x="16" y="14" width="608" height="272" rx="12" fill="#7f8ea3" fill-opacity="0.08" stroke="#7f8ea3" stroke-opacity="0.35"/>
+
+  <!-- header -->
+  <text x="32" y="42" font-size="13" font-weight="600" fill="#5b6675">招聘雷达</text>
+  <rect x="486" y="28" width="58" height="20" rx="10" fill="#2bb3a3" fill-opacity="0.16" stroke="#2bb3a3" stroke-opacity="0.45"/>
+  <circle cx="497" cy="38" r="3" fill="#2bb3a3"/>
+  <text x="505" y="42" font-size="8.5" fill="#2bb3a3">BOSS 已登录</text>
+  <rect x="552" y="28" width="26" height="20" rx="6" fill="#7f8ea3" fill-opacity="0.16"/>
+  <rect x="582" y="28" width="26" height="20" rx="6" fill="url(#accent)" fill-opacity="0.9"/>
+
+  <!-- stat cards -->
+  <g>
+    <rect x="32" y="60" width="140" height="50" rx="8" fill="#7f8ea3" fill-opacity="0.1"/>
+    <text x="44" y="84" font-size="18" font-weight="600" fill="#4a5462">127</text>
+    <text x="44" y="99" font-size="8" fill="#7f8ea3">在招岗位</text>
+    <rect x="180" y="60" width="140" height="50" rx="8" fill="#7f8ea3" fill-opacity="0.1"/>
+    <text x="192" y="84" font-size="18" font-weight="600" fill="#4a5462">17</text>
+    <text x="192" y="99" font-size="8" fill="#7f8ea3">近 7 天新发现</text>
+    <rect x="328" y="60" width="140" height="50" rx="8" fill="#7f8ea3" fill-opacity="0.1"/>
+    <text x="340" y="84" font-size="18" font-weight="600" fill="#4a5462">60%</text>
+    <text x="340" y="99" font-size="8" fill="#7f8ea3">今日活跃占比</text>
+    <rect x="476" y="60" width="132" height="50" rx="8" fill="#7f8ea3" fill-opacity="0.1"/>
+    <text x="488" y="84" font-size="18" font-weight="600" fill="#4a5462">25K</text>
+    <text x="488" y="99" font-size="8" fill="#7f8ea3">薪资中位数</text>
+  </g>
+
+  <!-- tabs -->
+  <text x="32" y="132" font-size="9" fill="#5b6675" font-weight="600">岗位 127</text>
+  <text x="86" y="132" font-size="9" fill="#9aa5b4">采集记录 8</text>
+  <text x="146" y="132" font-size="9" fill="#9aa5b4">关注条件 1</text>
+  <line x1="32" y1="138" x2="70" y2="138" stroke="#3d7bfd" stroke-width="2"/>
+
+  <!-- rows -->
+  <g font-size="9">
+    <circle cx="40" cy="158" r="2.5" fill="#2bb3a3"/>
+    <text x="50" y="161" fill="#4a5462">交易产品经理</text>
+    <text x="50" y="174" font-size="7.5" fill="#9aa5b4">字节跳动 · 北京 · 3-5 年</text>
+    <text x="300" y="161" fill="#4a5462" font-weight="600">35-55K·14薪</text>
+    <rect x="360" y="152" width="42" height="13" rx="6.5" fill="#8a7bfd" fill-opacity="0.16"/>
+    <text x="366" y="161" font-size="7" fill="#8a7bfd">AI / 大模型</text>
+    <rect x="556" y="150" width="52" height="12" rx="6" fill="#2bb3a3" fill-opacity="0.14"/>
+    <text x="562" y="159" font-size="7" fill="#2bb3a3">刚刚活跃</text>
+
+    <circle cx="40" cy="192" r="2.5" fill="#e0a13c"/>
+    <text x="50" y="195" fill="#4a5462">供应链产品经理</text>
+    <text x="50" y="208" font-size="7.5" fill="#9aa5b4">Keep · 北京 · 5-10 年</text>
+    <text x="300" y="195" fill="#4a5462" font-weight="600">30-40K·14薪</text>
+    <rect x="360" y="186" width="52" height="13" rx="6.5" fill="#4f9d69" fill-opacity="0.16"/>
+    <text x="366" y="195" font-size="7" fill="#4f9d69">电商 / 零售</text>
+    <rect x="556" y="184" width="52" height="12" rx="6" fill="#2bb3a3" fill-opacity="0.14"/>
+    <text x="562" y="193" font-size="7" fill="#2bb3a3">3 日内活跃</text>
+
+    <circle cx="40" cy="226" r="2.5" fill="#3d7bfd"/>
+    <text x="50" y="229" fill="#4a5462">跨境支付产品经理</text>
+    <text x="50" y="242" font-size="7.5" fill="#9aa5b4">某支付公司 · 北京 · 3-5 年</text>
+    <text x="300" y="229" fill="#4a5462" font-weight="600">40-60K</text>
+    <rect x="360" y="220" width="44" height="13" rx="6.5" fill="#c9733f" fill-opacity="0.16"/>
+    <text x="366" y="229" font-size="7" fill="#c9733f">金融 / 支付</text>
+    <rect x="556" y="218" width="52" height="12" rx="6" fill="#e0a13c" fill-opacity="0.16"/>
+    <text x="562" y="227" font-size="7" fill="#c08a34">本周活跃</text>
+  </g>
+
+  <!-- detail preview card -->
+  <rect x="412" y="146" width="196" height="120" rx="8" fill="#ffffff" fill-opacity="0.5" stroke="#7f8ea3" stroke-opacity="0.3"/>
+  <text x="424" y="166" font-size="9.5" font-weight="600" fill="#4a5462">交易产品经理</text>
+  <text x="424" y="180" font-size="7.5" fill="#9aa5b4">字节跳动 · 互联网 · 10000 人以上</text>
+  <text x="424" y="200" font-size="14" font-weight="600" fill="#4a5462">35-55K</text>
+  <text x="470" y="200" font-size="7.5" fill="#9aa5b4">年包约 49-77W</text>
+  <g font-size="7.5" fill="#5b6675">
+    <text x="424" y="216">地点</text><text x="452" y="216">北京 · 海淀区</text>
+    <text x="424" y="229">要求</text><text x="452" y="229">3-5 年 · 本科</text>
+    <text x="424" y="242">招聘者</text><text x="452" y="242">王女士 · 招聘专员</text>
+  </g>
+  <rect x="424" y="250" width="30" height="10" rx="5" fill="#8a7bfd" fill-opacity="0.16"/>
+  <rect x="458" y="250" width="36" height="10" rx="5" fill="#3d7bfd" fill-opacity="0.14"/>
+</svg>
