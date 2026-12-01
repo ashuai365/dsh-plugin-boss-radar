@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "招聘雷达 (Boss Radar)",
+    "title": "招聘雷达",
     "description": "给自己的岗位雷达：用本机 Chrome 采集 BOSS 直聘上关注的关键词与城市，按业务方向归类，标出首次发现时间与招聘者活跃度；登录在面板里扫码完成，数据只存在本机。",
     "detail": "README.md"
   }

@@ -62,12 +62,12 @@ const version = {
 
 const index = {
   format: 1,
-  title: { en: en.meta?.title ?? pkg.name, zh: zh.meta?.title ?? pkg.name },
+  title: { en: en.title ?? pkg.name, zh: zh.title ?? pkg.name },
   plugins: [
     {
       name: pkg.name,
-      title: { en: en.meta?.title ?? pkg.name, zh: zh.meta?.title ?? pkg.name },
-      description: { en: en.meta?.description ?? '', zh: zh.meta?.description ?? '' },
+      title: { en: en.title ?? pkg.name, zh: zh.title ?? pkg.name },
+      description: { en: en.description ?? '', zh: zh.description ?? '' },
       icon: 'icons/icon.svg',
       author: 'yangsh',
       homepage: `${repositoryUrl}#readme`,
