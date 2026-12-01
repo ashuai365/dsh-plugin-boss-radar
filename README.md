@@ -4,6 +4,22 @@
 
 在 DSH 里盯住 BOSS 直聘上指定岗位的动向：定期采集、按方向归类、看清「岗位是新的还是老的」「招聘者还活不活跃」。
 
+## 安装
+
+插件已发布在自建索引里，地址：
+
+```
+https://ashuai365.github.io/dsh-plugin-boss-radar/market/index.json
+```
+
+在 DSH 打开 **插件 → 实验性插件 → 自定义插件索引**，然后在**发现**里「添加索引源」填上面这个地址，就能看到并安装。
+
+也可以直接用 git 装：
+
+```sh
+dsh plugin --profile desktop add git+https://github.com/ashuai365/dsh-plugin-boss-radar.git#v0.1.0
+```
+
 ## 它怎么工作
 
 采集和存数据是分开的两件事：
