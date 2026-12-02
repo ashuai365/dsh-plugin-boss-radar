@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process'
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { platform as osPlatform } from 'node:os'
 import { join, win32 as winPath } from 'node:path'
 
@@ -97,7 +97,11 @@ export function createBrowser(options = {}) {
 
   function remember(patch) {
     try {
-      writeFileSync(stateFile, JSON.stringify({ ...patch, at: Date.now() }, null, 2))
+      let previous = {}
+      try {
+        previous = JSON.parse(readFileSync(stateFile, 'utf8'))
+      } catch {}
+      writeFileSync(stateFile, JSON.stringify({ ...previous, ...patch, at: Date.now() }, null, 2))
     } catch {}
   }
 
@@ -115,7 +119,10 @@ export function createBrowser(options = {}) {
       await launching
     }
     const version = await fetchJson(`${endpoint}/json/version`)
-    if (version) return version
+    if (version) {
+      remember({ port, endpoint, platform, profileDir, dataDir, reused: true })
+      return version
+    }
 
     if (!launching) {
       launching = (async () => {
@@ -146,7 +153,7 @@ export function createBrowser(options = {}) {
           await sleep(250)
           const ready = await fetchJson(`${endpoint}/json/version`)
           if (ready) {
-            remember({ pid: child.pid || 0, binary, port, platform })
+            remember({ pid: child.pid || 0, binary, port, endpoint, platform, profileDir, dataDir, reused: false })
             return ready
           }
         }
