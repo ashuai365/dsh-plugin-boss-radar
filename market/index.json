@@ -23,12 +23,12 @@
       },
       "versions": [
         {
-          "version": "0.1.2",
-          "publishTimestamp": 1796128624,
+          "version": "0.2.0",
+          "publishTimestamp": 1796189166,
           "source": {
             "type": "git",
             "url": "https://github.com/ashuai365/dsh-plugin-boss-radar",
-            "commit": "f5aab05df2877983a1ae2bdb412c4c5c17ee5d7e"
+            "commit": "4ace9cd1b88eb475409ae654ae793bc8df86edfd"
           },
           "engines": {
             "dsh": ">=0.2.2-rc.1"
