@@ -12,20 +12,22 @@
 https://ashuai365.github.io/dsh-plugin-boss-radar/market/index.json
 ```
 
-在 DSH 打开 **插件 → 实验性插件 → 自定义插件索引**，然后在**发现**里「添加索引源」填上面这个地址，就能看到并安装。
+在 DSH 里打开 **插件 → 发现 → 索引源**，把上面这个地址加进去，就能搜到并一键安装。
 
-也可以直接用 git 装：
+也可以直接用 git 装，把版本号换成想装的 tag：
 
 ```sh
-dsh plugin --profile desktop add git+https://github.com/ashuai365/dsh-plugin-boss-radar.git#v0.1.0
+dsh plugin --profile desktop add git+https://github.com/ashuai365/dsh-plugin-boss-radar.git#v0.1.2
 ```
+
+当前版本 **0.1.2**，装完左侧栏显示「求职雷达」。用 `#v0.1.0`、`#v0.1.1` 这些旧 tag 装的话，显示的还是旧名字「招聘雷达」——插件显示名是跟着版本走的，跟市场索引里那一版无关。可用版本见 [Releases](https://github.com/ashuai365/dsh-plugin-boss-radar/tags)。
 
 ## 它怎么工作
 
 采集和存数据是分开的两件事：
 
 - **采集由插件自己开浏览器做**：插件自带一个 Chrome（用独立 profile，窗口在屏幕外），`boss_radar` 的 `collect` 会自己打开列表页和详情页，抓职位/公司/薪资/城市/HR 活跃度/JD，去重后直接入库。agent 只负责触发和汇报。
-- **这个插件负责记忆和分析**：去重、解析薪资、判断业务方向和职级、算匹配度、记录每条岗位「第一次被看到」的时间、连续两轮没出现就标为已下架，并在右侧栏给你可筛选的列表。
+- **这个插件负责记忆和分析**：去重、解析薪资、判断业务方向和职级、算匹配度、记录每条岗位「第一次被看到」的时间、连续两轮没出现就标为已下架，并在左侧栏面板里给你可筛选的列表和整页详情。
 
 为什么用本机 Chrome 而不用内置无头浏览器：BOSS 的登录页会识别 Playwright/Electron 这类自动化环境，被识别后直接变成空白页（这正是之前「点登录只看到空白」的原因）。换成真实 Chrome + CDP 之后登录页可以正常停留，而窗口放在屏幕外，用户不需要切窗口。登录这一步仍然只能人来做（扫码/短信/安全验证）。
 
