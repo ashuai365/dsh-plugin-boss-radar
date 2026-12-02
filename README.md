@@ -20,7 +20,7 @@ https://ashuai365.github.io/dsh-plugin-boss-radar/market/index.json
 dsh plugin --profile desktop add git+https://github.com/ashuai365/dsh-plugin-boss-radar.git#v0.1.2
 ```
 
-当前版本 **0.1.2**，装完左侧栏显示「求职雷达」。用 `#v0.1.0`、`#v0.1.1` 这些旧 tag 装的话，显示的还是旧名字「招聘雷达」——插件显示名是跟着版本走的，跟市场索引里那一版无关。可用版本见 [Releases](https://github.com/ashuai365/dsh-plugin-boss-radar/tags)。
+当前版本 **0.1.2**，装完左侧栏显示「求职雷达」。用 `#v0.1.0`、`#v0.1.1` 这些旧 tag 装的话，显示的还是旧名字「招聘雷达」——插件显示名是跟着版本走的，跟市场索引里那一版无关。可用版本见 [tag 列表](https://github.com/ashuai365/dsh-plugin-boss-radar/tags) / [Releases](https://github.com/ashuai365/dsh-plugin-boss-radar/releases)。
 
 ## 它怎么工作
 
