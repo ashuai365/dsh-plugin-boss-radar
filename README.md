@@ -31,6 +31,22 @@ dsh plugin --profile desktop add git+https://github.com/ashuai365/dsh-plugin-bos
 
 为什么用本机 Chrome 而不用内置无头浏览器：BOSS 的登录页会识别 Playwright/Electron 这类自动化环境，被识别后直接变成空白页（这正是之前「点登录只看到空白」的原因）。换成真实 Chrome + CDP 之后登录页可以正常停留，而窗口放在屏幕外，用户不需要切窗口。登录这一步仍然只能人来做（扫码/短信/安全验证）。
 
+## 平台支持
+
+macOS、Windows、Linux 都走同一条路：找本机的 Chromium 内核浏览器 → 用独立 profile 启动 → 通过 CDP 驱动。窗口默认挪到屏幕外；Windows 上如果被系统把窗口夹回可见区域，会自动退化成最小化，画面照常投到面板里。
+
+- **Windows**：自动找 `Program Files` / `Program Files (x86)` / `%LOCALAPPDATA%` 下的 Chrome、Edge、Brave、Chromium。装在别处就用环境变量指定：
+
+  ```powershell
+  setx BOSS_RADAR_CHROME "D:\Apps\Chrome\chrome.exe"
+  ```
+
+  采集窗口是独立的 `chrome-profile`，不会碰你平时用的 Chrome 配置。想彻底关掉它：任务管理器里结束带 `boss-radar\chrome-profile` 的 chrome.exe。
+- **macOS**：`/Applications` 下的 Chrome / Chromium / Edge / Brave。
+- **Linux**：`/usr/bin` 下的 google-chrome、chromium、microsoft-edge、brave-browser（含 snap 的 chromium）。
+- 调试端口默认 9333；被占用时用 `BOSS_RADAR_CDP_PORT` 换一个。
+- CDP 状态会写到 `chrome.json`（`profileDir`、`port`、`window` 等），排查启动问题时先看它。
+
 ## 关于「发布新旧」
 
 BOSS 直聘本身**不提供职位发布时间**。插件用两件事代替：
@@ -52,7 +68,7 @@ BOSS 直聘本身**不提供职位发布时间**。插件用两件事代替：
 - 本插件是个人自用的辅助工具，与 BOSS 直聘官方无关；不修改、也不绕过 BOSS 的登录与风控机制，登录要你自己在面板里完成。
 - 采集频率由使用者决定。插件默认已限速（列表页约 2.2 秒一页、详情页之间随机停 1–2 秒、一轮结束后 8 分钟内不允许再采），但这只能降低、无法消除被风控的可能。
 - 高频访问可能导致验证码、登录限制甚至账号封禁，由此产生的后果由使用者自行承担。建议一天 1–2 轮、两轮间隔 10 分钟以上；出现「安全验证」就停下来人工过掉。
-- 登录态只保存在本机 `~/.dsh/boss-radar/chrome-profile`；插件不上传任何数据，也不收集手机号或密码。
+- 登录态只保存在本机数据目录下的 `chrome-profile`（`~/.dsh/boss-radar/` 或 Windows 的 `%USERPROFILE%\.dsh\boss-radar\`）；插件不上传任何数据，也不收集手机号或密码。
 
 ### 登录 BOSS
 
@@ -86,7 +102,7 @@ BOSS 直聘本身**不提供职位发布时间**。插件用两件事代替：
 
 ## 数据在哪
 
-`$DSH_HOME/boss-radar/store.json`（默认 `~/.dsh/boss-radar/store.json`），纯 JSON，可以直接备份或迁移。
+`$DSH_HOME/boss-radar/store.json`（macOS/Linux 默认 `~/.dsh/boss-radar/store.json`，Windows 默认 `%USERPROFILE%\.dsh\boss-radar\store.json`），纯 JSON，可以直接备份或迁移。采集浏览器的 profile 和 `chrome.json` 也在这个目录里。
 
 ## 定时
 

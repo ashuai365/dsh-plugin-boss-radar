@@ -1,27 +1,79 @@
 import { spawn } from 'node:child_process'
-import { existsSync, mkdirSync } from 'node:fs'
-import { join } from 'node:path'
-
-const CHROME_CANDIDATES = [
-  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-  '/Applications/Chromium.app/Contents/MacOS/Chromium',
-  '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
-  '/Applications/Brave Browser.app/Contents/MacOS/Brave Browser',
-]
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
+import { platform as osPlatform } from 'node:os'
+import { join, win32 as winPath } from 'node:path'
 
 const DEFAULT_PORT = 9333
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
 
-export function chromeBinary() {
-  return CHROME_CANDIDATES.find(path => existsSync(path)) || ''
+/**
+ * 各平台常见的 Chromium 内核浏览器位置。
+ * 优先用环境变量覆盖（BOSS_RADAR_CHROME / CHROME_PATH），方便装在非标准目录。
+ */
+export function chromeCandidates(options = {}) {
+  const platform = options.platform || osPlatform()
+  const env = options.env || process.env
+  const list = []
+
+  for (const key of ['BOSS_RADAR_CHROME', 'CHROME_PATH']) {
+    const value = env[key]
+    if (value) list.push(value)
+  }
+
+  if (platform === 'darwin') {
+    list.push(
+      '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+      '/Applications/Chromium.app/Contents/MacOS/Chromium',
+      '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
+      '/Applications/Brave Browser.app/Contents/MacOS/Brave Browser',
+    )
+  } else if (platform === 'win32') {
+    const at = (...parts) => winPath.join(...parts)
+    const roots = [env.PROGRAMFILES, env['PROGRAMFILES(X86)'], env.LOCALAPPDATA, env['PROGRAMW6432']].filter(Boolean)
+    for (const root of roots) {
+      list.push(
+        at(root, 'Google', 'Chrome', 'Application', 'chrome.exe'),
+        at(root, 'Google', 'Chrome Beta', 'Application', 'chrome.exe'),
+        at(root, 'Microsoft', 'Edge', 'Application', 'msedge.exe'),
+        at(root, 'BraveSoftware', 'Brave-Browser', 'Application', 'brave.exe'),
+        at(root, 'Chromium', 'Application', 'chrome.exe'),
+      )
+    }
+  } else {
+    list.push(
+      '/usr/bin/google-chrome',
+      '/usr/bin/google-chrome-stable',
+      '/usr/bin/chromium',
+      '/usr/bin/chromium-browser',
+      '/usr/bin/microsoft-edge',
+      '/usr/bin/brave-browser',
+      '/snap/bin/chromium',
+    )
+  }
+
+  return [...new Set(list)]
 }
 
-async function fetchJson(url, timeoutMs = 1500) {
+export function chromeBinary(options = {}) {
+  return chromeCandidates(options).find(path => path && existsSync(path)) || ''
+}
+
+function notFoundMessage(platform) {
+  if (platform === 'win32') {
+    return '本机没找到 Chrome / Edge。Windows 上一般装在 C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe；也可以设环境变量 BOSS_RADAR_CHROME 指向 chrome.exe。'
+  }
+  if (platform === 'darwin') {
+    return '本机没找到 Chrome / Chromium / Edge。装一个 Chrome，或设 BOSS_RADAR_CHROME 指向可执行文件。'
+  }
+  return '本机没找到 Chrome / Chromium / Edge。用包管理器装一个（如 sudo apt install chromium），或设 BOSS_RADAR_CHROME 指向可执行文件。'
+}
+
+async function fetchJson(url, timeoutMs = 1500, init = {}) {
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), timeoutMs)
   try {
-    const response = await fetch(url, { signal: controller.signal })
+    const response = await fetch(url, { ...init, signal: controller.signal })
     if (!response.ok) return null
     return await response.json()
   } catch {
@@ -37,9 +89,17 @@ async function fetchJson(url, timeoutMs = 1500) {
  */
 export function createBrowser(options = {}) {
   const dataDir = options.dataDir
-  const port = Number(options.port || DEFAULT_PORT)
+  const platform = options.platform || osPlatform()
+  const env = options.env || process.env
+  const port = Number(options.port || env.BOSS_RADAR_CDP_PORT || DEFAULT_PORT)
   const profileDir = join(dataDir, 'chrome-profile')
   const stateFile = join(dataDir, 'chrome.json')
+
+  function remember(patch) {
+    try {
+      writeFileSync(stateFile, JSON.stringify({ ...patch, at: Date.now() }, null, 2))
+    } catch {}
+  }
 
   let socket = null
   let sessionId = null
@@ -59,8 +119,8 @@ export function createBrowser(options = {}) {
 
     if (!launching) {
       launching = (async () => {
-        const binary = chromeBinary()
-        if (!binary) throw new Error('本机没找到 Chrome / Chromium / Edge，没法打开采集浏览器')
+        const binary = chromeBinary({ platform, env })
+        if (!binary) throw new Error(notFoundMessage(platform))
         mkdirSync(profileDir, { recursive: true })
         const child = spawn(
           binary,
@@ -69,10 +129,12 @@ export function createBrowser(options = {}) {
             `--remote-debugging-port=${port}`,
             '--no-first-run',
             '--no-default-browser-check',
-            '--disable-features=Translate,MediaRouter',
-      '--disable-backgrounding-occluded-windows',
-      '--disable-renderer-backgrounding',
-      '--disable-background-timer-throttling',
+            // CalculateNativeWinOcclusion 会让 Windows 认为窗口被遮挡后暂停渲染，
+            // 而我们把窗口挪到屏幕外，正好会触发它。
+            '--disable-features=Translate,MediaRouter,CalculateNativeWinOcclusion',
+            '--disable-backgrounding-occluded-windows',
+            '--disable-renderer-backgrounding',
+            '--disable-background-timer-throttling',
             '--window-size=1280,900',
             '--window-position=-2400,-2400',
             'about:blank',
@@ -83,9 +145,15 @@ export function createBrowser(options = {}) {
         for (let i = 0; i < 80; i++) {
           await sleep(250)
           const ready = await fetchJson(`${endpoint}/json/version`)
-          if (ready) return ready
+          if (ready) {
+            remember({ pid: child.pid || 0, binary, port, platform })
+            return ready
+          }
         }
-        throw new Error('采集浏览器启动失败，检查一下 Chrome 是否被系统拦住了')
+        throw new Error(
+          '采集浏览器启动失败：Chrome 没能打开调试端口 ' + port +
+          '。如果机器是公司管控的，远程调试可能被策略禁用；也可以先手动关掉残留的采集浏览器再试。',
+        )
       })()
     }
     try {
@@ -101,8 +169,10 @@ export function createBrowser(options = {}) {
     const list = (await fetchJson(`${endpoint}/json/list`)) || []
     let page = list.find(item => item.type === 'page' && !item.url.startsWith('devtools://'))
     if (!page) {
-      const created = await fetchJson(`${endpoint}/json/new?about:blank`, 3000).catch(() => null)
-      page = created || null
+      // Chrome 111+ 只接受 PUT；老版本只认 GET，两种都试一遍。
+      page =
+        (await fetchJson(`${endpoint}/json/new?about:blank`, 3000, { method: 'PUT' }).catch(() => null)) ||
+        (await fetchJson(`${endpoint}/json/new?about:blank`, 3000).catch(() => null))
     }
     if (!page) throw new Error('采集浏览器里没有可用的标签页')
 
@@ -132,6 +202,31 @@ export function createBrowser(options = {}) {
     targetId = page.id
     if (!sessionId) throw new Error('连不上采集浏览器的页面')
     await send('Page.enable', {}, sessionId)
+    await parkWindow(page.id)
+  }
+
+  /**
+   * 把采集窗口挪到屏幕外，用户在桌面上看不到它。
+   * Windows 有时会把负坐标夹回可见区域，夹住就退化成最小化。
+   */
+  async function parkWindow(target) {
+    const wanted = { left: -2400, top: -2400, width: 1280, height: 900 }
+    try {
+      const found = await send('Browser.getWindowForTarget', { targetId: target })
+      const windowId = found?.result?.windowId
+      if (!windowId) return
+      await send('Browser.setWindowBounds', { windowId, bounds: wanted })
+      const after = await send('Browser.getWindowBounds', { windowId })
+      const left = after?.result?.bounds?.left
+      if (typeof left === 'number' && left > -1000) {
+        await send('Browser.setWindowBounds', { windowId, bounds: { windowState: 'minimized' } })
+        remember({ window: 'minimized' })
+      } else {
+        remember({ window: 'offscreen' })
+      }
+    } catch {
+      remember({ window: 'unknown' })
+    }
   }
 
   function send(method, params = {}, session) {

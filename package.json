@@ -1,8 +1,8 @@
 {
   "name": "dsh-plugin-boss-radar",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "private": false,
-  "description": "DSH 插件：求职雷达——用本机 Chrome 采 BOSS 直聘岗位，按业务方向归类，标出首次发现时间与招聘者活跃度，登录在面板里扫码完成，数据只存本机。",
+  "description": "DSH 插件：求职雷达——用本机 Chrome 采集 BOSS 直聘岗位，按方向归类，标出首次发现与 HR 活跃度（macOS/Windows/Linux）",
   "type": "module",
   "license": "MIT",
   "main": "./index.js",

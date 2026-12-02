@@ -1,7 +1,6 @@
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { readFileSync } from 'node:fs'
-import { spawn } from 'node:child_process'
 import { appendFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { CITY_CODES, createStore } from './store.js'
