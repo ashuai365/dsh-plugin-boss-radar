@@ -209,6 +209,18 @@ function jobLine(job) {
 function renderToolResult(value) {
   if (!value || typeof value !== 'object') return String(value ?? '')
   if (value.error) return `出错：${value.error}`
+  if (value.operation === 'mark') {
+    const label = { applied: '已投', maybe: '再看看', ignored: '不想投' }[value.mark]
+    const marks = value.marks || {}
+    const head = label ? `已标记：${label}。` : '已取消标记。'
+    return `${head}未处理 ${marks.unmarked ?? 0}，再看看 ${marks.maybe ?? 0}，已投 ${marks.applied ?? 0}，不想投 ${marks.ignored ?? 0}。`
+  }
+  if (value.operation === 'auto') {
+    const auto = value.auto || {}
+    if (auto.enabled === false) return '每日自动采集：关。'
+    const last = auto.lastRunAt ? `上次自动跑：${new Date(auto.lastRunAt).toLocaleString('zh-CN')}` : '今天还没跑过'
+    return `每日自动采集：开，每天 ${auto.time} 跑一轮；${last}${auto.lastError ? `；上次没跑成：${auto.lastError}` : ''}。`
+  }
   if (value.operation === 'ingest' || value.operation === 'import') {
     const lines = [
       `已写入：新增 ${value.added}，更新 ${value.updated}，标记下架 ${value.gone}，跳过 ${value.skipped}；库内共 ${value.stored} 条。`,
@@ -219,8 +231,10 @@ function renderToolResult(value) {
   }
   if (value.operation === 'state' || value.operation === 'jobs') {
     const stats = value.stats || {}
+    const marks = stats.marks || {}
+    const stale = stats.lastRunDays === null ? '还没采过' : stats.lastRunDays >= 1 ? `上次采集 ${stats.lastRunDays} 天前` : '今天采过'
     const lines = [
-      `在招 ${stats.active ?? 0} / 库内 ${stats.total ?? 0}，近 7 天新发现 ${stats.fresh7 ?? 0}，今日活跃占比 ${stats.hotShare ?? 0}%，薪资中位 ${stats.medianSalary ?? '—'}K。`,
+      `在招 ${stats.active ?? 0} / 库内 ${stats.total ?? 0}；今天新增 ${stats.todayNew ?? 0}，采集时在线 ${stats.hotToday ?? 0}（${stale}）；已投 ${marks.applied ?? 0}，再看看 ${marks.maybe ?? 0}，不想投 ${marks.ignored ?? 0}。`,
     ]
     if (value.specs?.length) {
       lines.push('关注条件：')
@@ -253,6 +267,100 @@ function renderToolResult(value) {
   return entries.join('\n')
 }
 
+async function collectOnce(store, args = {}) {
+  const snapshot = await store.state()
+  const spec = snapshot.specs.find(item => item.id === args.specId) || snapshot.specs[0]
+  if (!spec) throw new Error('还没有关注条件，先用 operation=spec 建一个')
+  const page = await readPage()
+  if (!page.ok) {
+    await openLoginPage()
+    const after = await readPage()
+    await store.setLogin({ ok: after.ok, name: after.name, reason: after.ok ? '' : (after.verify ? 'verify' : 'login') })
+    if (!after.ok) return { operation: 'collect', blocked: true, page: after, login: (await store.state()).settings.login }
+  }
+  const lastRunAt = Number(snapshot.settings?.lastRunAt) || 0
+  const coolLeft = lastRunAt + COLLECT_COOLDOWN_MS - Date.now()
+  if (coolLeft > 0 && args.force !== true) {
+    return plain({
+      operation: 'collect',
+      cooling: true,
+      waitMin: Math.ceil(coolLeft / 60000),
+      hint: `刚采过一轮，休息 ${Math.ceil(coolLeft / 60000)} 分钟再采。BOSS 会按访问频率风控，连采容易触发验证码甚至限制账号；确实要立刻再采，传 force:true。`,
+    })
+  }
+  const limit = Number(args.detailLimit) > 0 ? Math.min(Number(args.detailLimit), 30) : (spec.detailLimit || 12)
+  const cities = Array.isArray(args.cities) && args.cities.length ? args.cities : spec.cities
+  const latest = await store.state()
+  const byId = new Map(latest.jobs.map(job => [job.id, job]))
+  const collected = []
+  const notes = []
+  const listed = []
+  let truncated = false
+  for (const cityName of cities) {
+    const code = CITY_CODES[cityName] || cityName
+    let pageCount = 0
+    for (const keyword of spec.keywords) {
+      pageCount += 1
+      if (pageCount > (spec.pageLimit || 3)) break
+      const searchUrl = `https://www.zhipin.com/web/geek/jobs?query=${encodeURIComponent(keyword)}&city=${encodeURIComponent(code)}`
+      await browser.navigate(searchUrl, 2200)
+      const cards = (await browser.evaluate(READ_CARDS_EXPR)) || []
+      const list = Array.isArray(cards) ? cards : []
+      for (const card of list) listed.push(card.id)
+      if (list.length >= 30 || list.length === 0) truncated = true
+      const unknown = list.filter(card => !byId.has(card.id))
+      const missing = list.filter(card => { const old = byId.get(card.id); return old && !old.salaryLow })
+      const stale = list.filter(card => { const old = byId.get(card.id); return old && old.salaryLow && Date.now() - old.lastSeenAt > 3 * 86400000 })
+      const fresh = [...unknown, ...missing, ...stale].slice(0, limit)
+      notes.push(`${cityName}·${keyword}：列表 ${list.length} 条，取 ${fresh.length} 条（新 ${unknown.length}）`)
+      for (const card of fresh) {
+        await sleep(900 + Math.round(Math.random() * 1400))
+        await browser.navigate(card.url, 1900)
+        const detail = await browser.evaluate(READ_DETAIL_EXPR)
+        const merged = {
+          ...card,
+          ...(detail || {}),
+          id: card.id,
+          title: (detail && detail.title) || card.title,
+          company: card.company,
+          city: card.city,
+          district: card.district,
+          url: card.url,
+          skills: (detail && detail.skills && detail.skills.length ? detail.skills : card.skills),
+        }
+        collected.push(merged)
+      }
+      if (collected.length >= limit * 2) break
+    }
+  }
+  const result = await store.ingest({ specId: spec.id, jobs: collected, seenIds: listed, complete: false, note: notes.join('；') })
+  return plain({ operation: 'collect', collected: collected.length, spec: spec.name, notes, result })
+}
+
+// 同一时间只允许一轮采集：自动、定时、面板按钮共用一个开关
+let collectBusy = false
+
+/**
+ * 每天自己采一轮。跑在插件进程里 —— DSH 开着才会跑，关机期间错过的那轮开机后补一次。
+ * 登录状态不对就记一笔等人，不在后台硬撞 BOSS 的风控。
+ */
+async function runAuto(store) {
+  if (collectBusy) return { skipped: "running" }
+  collectBusy = true
+  try {
+    const current = await store.state()
+    const login = current.settings.login || {}
+    if (login.ok !== true) return await store.recordAuto({ ok: false, error: "BOSS 未登录，等你在面板里扫码" })
+    const result = await collectOnce(store, {})
+    const error = result?.blocked ? "BOSS 需要重新登录或安全验证" : result?.error || ""
+    return await store.recordAuto({ ok: !error, error })
+  } catch (error) {
+    return await store.recordAuto({ ok: false, error: error instanceof Error ? error.message : String(error) })
+  } finally {
+    collectBusy = false
+  }
+}
+
 function registerTool(ctx, store) {
   return ctx.tools.register({
     name: 'boss_radar',
@@ -260,7 +368,7 @@ function registerTool(ctx, store) {
       'BOSS 求职雷达：保存和查询从 BOSS 直聘采集来的岗位数据。',
       'operation=state 读关注条件+岗位+统计；jobs 按条件筛选；ingest 批量写入；spec 新建/修改关注条件；',
       'collect 直接采一轮（插件自带的采集浏览器会自己打开列表页和详情页，返回新增/更新条数）；',
-      'login 检查登录状态（未登录时把登录页留在面板里）；browse 手动打开页面或执行页面脚本；reset 清空。',
+      'login 检查登录状态（未登录时把登录页留在面板里）；mark 标记岗位（applied 已投 / maybe 再看看 / ignored 不想投）；auto 看或改每日自动采集（默认每天 08:30 自己跑一轮）；browse 手动打开页面或执行页面脚本；reset 清空。',
       '采集不用你开浏览器、不用 read 别的文件，直接 collect；只有登录要人等（面板里扫码一次即可）。采集有频率保护：一轮结束后 8 分钟内再调会返回 cooling，只有用户明确要求立刻重采时才传 force。',
       '注意：BOSS 不提供发布时间，插件用「首次发现时间」表示新旧，不要自己编造发布时间。',
     ].join(''),
@@ -269,7 +377,12 @@ function registerTool(ctx, store) {
       additionalProperties: false,
       required: ['operation'],
       properties: {
-        operation: { type: 'string', enum: ['state', 'jobs', 'ingest', 'spec', 'reset', 'import', 'login', 'browse', 'collect'], description: '要执行的动作；login 检查登录状态；collect 按关注条件真实采一轮（打开列表页 + 逐个详情页）；browse 手动打开页面 / 执行页面脚本' },
+        operation: { type: 'string', enum: ['state', 'jobs', 'ingest', 'spec', 'reset', 'import', 'login', 'browse', 'collect', 'mark', 'auto'], description: '要执行的动作；login 检查登录状态；collect 按关注条件真实采一轮（打开列表页 + 逐个详情页）；mark 标记已投/不想投/再看看；auto 看或改每日自动采集；browse 手动打开页面 / 执行页面脚本' },
+        id: { type: 'string', description: 'mark：岗位 id' },
+        mark: { type: 'string', enum: ['applied', 'maybe', 'ignored', ''], description: 'mark：applied 已投 / maybe 再看看 / ignored 不想投 / 空字符串取消标记；jobs：按标记过滤' },
+        enabled: { type: 'boolean', description: 'auto：是否开启每日自动采集' },
+        time: { type: 'string', description: 'auto：每天几点采，HH:MM，默认 08:30' },
+        reset: { type: 'boolean', description: 'auto：重置今天已跑过的记录，让它马上可以再跑' },
         path: { type: 'string', description: 'import：本地 JSON 文件路径，内容为岗位数组或 { collectedAt, jobs }' },
         url: { type: 'string', description: 'browse：要打开的地址（留空表示不跳转）' },
         wait: { type: 'number', description: 'browse：跳转后等页面加载的毫秒数，默认 1600' },
@@ -320,6 +433,7 @@ function registerTool(ctx, store) {
             .filter(job => (args.specId ? job.specIds?.includes(args.specId) : true))
             .filter(job => (args.city ? job.city === args.city : true))
             .filter(job => (args.direction ? job.direction === args.direction : true))
+            .filter(job => (args.mark !== undefined && args.mark !== null ? (job.mark || '') === args.mark : true))
             .filter(job => (args.activeWithin ? job.activeLevel >= minLevel : true))
             .filter(job =>
               keyword
@@ -360,73 +474,22 @@ function registerTool(ctx, store) {
           return { operation, ...result }
         }
         if (operation === 'collect') {
-          const snapshot = await store.state()
-          const spec = snapshot.specs.find(item => item.id === args.specId) || snapshot.specs[0]
-          if (!spec) throw new Error('还没有关注条件，先用 operation=spec 建一个')
-          const page = await readPage()
-          if (!page.ok) {
-            await openLoginPage()
-            const after = await readPage()
-            await store.setLogin({ ok: after.ok, name: after.name, reason: after.ok ? '' : (after.verify ? 'verify' : 'login') })
-            if (!after.ok) return { operation, blocked: true, page: after, login: (await store.state()).settings.login }
+          return plain(await collectOnce(store, args))
+        }
+        if (operation === 'mark') {
+          const id = String(args.id || '')
+          if (!id) return { error: 'mark 需要 id：岗位 id 从 state 或 jobs 里取' }
+          const result = await store.markJob(id, args.mark)
+          if (!result) return { error: `没有这条岗位：${id}` }
+          return { operation, ...result }
+        }
+        if (operation === 'auto') {
+          if (args.enabled === undefined && args.time === undefined && args.reset !== true) {
+            const snapshot = await store.state()
+            return { operation, auto: snapshot.stats.auto }
           }
-          const lastRunAt = Number(snapshot.settings?.lastRunAt) || 0
-          const coolLeft = lastRunAt + COLLECT_COOLDOWN_MS - Date.now()
-          if (coolLeft > 0 && args.force !== true) {
-            return plain({
-              operation,
-              cooling: true,
-              waitMin: Math.ceil(coolLeft / 60000),
-              hint: `刚采过一轮，休息 ${Math.ceil(coolLeft / 60000)} 分钟再采。BOSS 会按访问频率风控，连采容易触发验证码甚至限制账号；确实要立刻再采，传 force:true。`,
-            })
-          }
-          const limit = Number(args.detailLimit) > 0 ? Math.min(Number(args.detailLimit), 30) : (spec.detailLimit || 12)
-          const cities = Array.isArray(args.cities) && args.cities.length ? args.cities : spec.cities
-          const latest = await store.state()
-          const byId = new Map(latest.jobs.map(job => [job.id, job]))
-          const collected = []
-          const notes = []
-          const listed = []
-          let truncated = false
-          for (const cityName of cities) {
-            const code = CITY_CODES[cityName] || cityName
-            let pageCount = 0
-            for (const keyword of spec.keywords) {
-              pageCount += 1
-              if (pageCount > (spec.pageLimit || 3)) break
-              const searchUrl = `https://www.zhipin.com/web/geek/jobs?query=${encodeURIComponent(keyword)}&city=${encodeURIComponent(code)}`
-              await browser.navigate(searchUrl, 2200)
-              const cards = (await browser.evaluate(READ_CARDS_EXPR)) || []
-              const list = Array.isArray(cards) ? cards : []
-              for (const card of list) listed.push(card.id)
-              if (list.length >= 30 || list.length === 0) truncated = true
-              const unknown = list.filter(card => !byId.has(card.id))
-              const missing = list.filter(card => { const old = byId.get(card.id); return old && !old.salaryLow })
-              const stale = list.filter(card => { const old = byId.get(card.id); return old && old.salaryLow && Date.now() - old.lastSeenAt > 3 * 86400000 })
-              const fresh = [...unknown, ...missing, ...stale].slice(0, limit)
-              notes.push(`${cityName}·${keyword}：列表 ${list.length} 条，取 ${fresh.length} 条（新 ${unknown.length}）`)
-              for (const card of fresh) {
-                await sleep(900 + Math.round(Math.random() * 1400))
-                await browser.navigate(card.url, 1900)
-                const detail = await browser.evaluate(READ_DETAIL_EXPR)
-                const merged = {
-                  ...card,
-                  ...(detail || {}),
-                  id: card.id,
-                  title: (detail && detail.title) || card.title,
-                  company: card.company,
-                  city: card.city,
-                  district: card.district,
-                  url: card.url,
-                  skills: (detail && detail.skills && detail.skills.length ? detail.skills : card.skills),
-                }
-                collected.push(merged)
-              }
-              if (collected.length >= limit * 2) break
-            }
-          }
-          const result = await store.ingest({ specId: spec.id, jobs: collected, seenIds: listed, complete: false, note: notes.join('；') })
-          return plain({ operation, collected: collected.length, spec: spec.name, notes, result })
+          const auto = await store.updateAuto({ enabled: args.enabled, time: args.time, reset: args.reset })
+          return { operation, auto }
         }
         if (operation === 'browse') {
           const url = typeof args.url === 'string' ? args.url.trim() : ''
@@ -495,6 +558,53 @@ function registerRoutes(ctx, store) {
         try {
           const body = await request.json().catch(() => ({}))
           return json({ ok: await store.reset(body?.scope === 'all' ? 'all' : 'data') })
+        } catch (error) {
+          return failure(error)
+        }
+      },
+    },
+    {
+      path: '/api/boss-radar.collect',
+      methods: ['POST'],
+      requestBody: 'buffered',
+      async fetch(request) {
+        try {
+          const body = await request.json().catch(() => ({}))
+          if (collectBusy) return json({ started: false, busy: true })
+          collectBusy = true
+          collectOnce(store, { force: body?.force === true })
+            .catch(error => logHit('collect failed ' + (error instanceof Error ? error.message : String(error))))
+            .finally(() => { collectBusy = false })
+          return json({ started: true })
+        } catch (error) {
+          collectBusy = false
+          return failure(error)
+        }
+      },
+    },
+    {
+      path: '/api/boss-radar.mark',
+      methods: ['POST'],
+      requestBody: 'buffered',
+      async fetch(request) {
+        try {
+          const body = await request.json().catch(() => ({}))
+          const result = await store.markJob(String(body?.id || ''), String(body?.mark || ''))
+          if (!result) return json({ error: '没有这条岗位' }, 404)
+          return json(result)
+        } catch (error) {
+          return failure(error)
+        }
+      },
+    },
+    {
+      path: '/api/boss-radar.auto',
+      methods: ['POST'],
+      requestBody: 'buffered',
+      async fetch(request) {
+        try {
+          const body = await request.json().catch(() => ({}))
+          return json({ auto: await store.updateAuto(body || {}) })
         } catch (error) {
           return failure(error)
         }
@@ -600,4 +710,15 @@ export function apply(ctx) {
   const store = createStore(DATA_DIR)
   registerRoutes(ctx, store)
   registerTool(ctx, store)
+  ctx.effect(() => {
+    const tick = () => {
+      store.autoDue().then(due => { if (due) return runAuto(store) }).catch(() => {})
+    }
+    const timer = setInterval(tick, 60 * 1000)
+    if (typeof timer.unref === "function") timer.unref()
+    // 开机 / 插件加载后先补一次，处理关机期间错过的那轮
+    const first = setTimeout(tick, 25 * 1000)
+    if (typeof first.unref === "function") first.unref()
+    return () => { clearInterval(timer); clearTimeout(first) }
+  })
 }

@@ -76,16 +76,16 @@ window.__ModuleLoader__.load({
         hint: '点「连接 BOSS」，在面板里扫一次码，不用打开别的浏览器。',
       },
       {
-        title: '再说一句「更新求职雷达」',
-        hint: '我在对话里按关注条件翻 BOSS，抓岗位、薪资和招聘者活跃度。',
+        title: '点「重新采集」，或者什么都不做',
+        hint: '首屏右侧有「重新采集」；不点它也行，默认每天 08:30 自己跑一轮。',
       },
       {
-        title: '采完自动回到这里',
-        hint: '岗位、薪资、招聘者活跃度、首次发现时间都会写进下面的列表。',
+        title: '采完回来看首屏那一句',
+        hint: '今天新增几条、采集时几个 HR 在线，都会写进列表；放旧了会标红提醒你。',
       },
       {
-        title: '想定时就再补一句',
-        hint: '比如「每天早上 9 点更新求职雷达」，我会建一个定时任务，到点自动采一轮。',
+        title: '想改时间就在首屏右侧调',
+        hint: '改时间或暂停都在面板里，不用建定时任务。想采完让它主动说一声，再去对话里补一句。',
       },
     ]
 
@@ -120,11 +120,28 @@ window.__ModuleLoader__.load({
 .br-btn.ghost { background:transparent; }
 .br-btn.danger { color:var(--dsw-alias-state-error-primary); }
 .br-btn:disabled { opacity:.45; cursor:default; }
-.br-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; padding:0 20px 14px; }
-.br-stat { padding:11px 12px 10px; border-radius:10px; border:1px solid var(--dsw-alias-border-l1); background:var(--dsw-alias-bg-layer-1); }
-.br-stat b { display:block; font-size:20px; font-weight:600; letter-spacing:-.01em; font-variant-numeric:tabular-nums; }
-.br-stat span { display:block; margin-top:2px; font-size:11px; color:var(--dsw-alias-label-secondary); }
-.br-stat i { display:block; margin-top:5px; font-size:11px; font-style:normal; color:var(--dsw-alias-label-secondary); }
+.br-summary { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; padding:0 20px 12px; font-size:13px; color:var(--dsw-alias-label-primary); }
+.br-summary b { font-weight:650; font-variant-numeric:tabular-nums; }
+.br-summary .br-quiet { color:var(--dsw-alias-label-secondary); font-size:12px; }
+.br-summary .br-stale { color:var(--dsw-alias-state-warn-primary); font-size:12px; }
+.br-summary .br-spacer { flex:1; }
+.br-auto { display:inline-flex; align-items:center; gap:6px; font-size:11.5px; color:var(--dsw-alias-label-secondary); }
+.br-time { height:24px; padding:0 4px; border-radius:6px; border:1px solid var(--dsw-alias-border-l1); background:var(--dsw-alias-bg-layer-1); color:var(--dsw-alias-label-secondary); font-size:11.5px; font-family:inherit; }
+.br-tabside { margin-left:auto; display:flex; align-items:center; gap:2px; padding-bottom:2px; }
+.br-tabside button { padding:6px 7px; border:0; background:none; color:var(--dsw-alias-label-secondary); font-size:11.5px; cursor:pointer; }
+.br-tabside button:hover { color:var(--dsw-alias-label-primary); }
+.br-tabside em { margin-left:4px; font-style:normal; font-variant-numeric:tabular-nums; }
+.br-mark { display:inline-flex; align-items:center; gap:4px; height:18px; padding:0 6px; border-radius:5px; font-size:10.5px; white-space:nowrap; border:1px solid transparent; }
+.br-mark.applied { color:#2f7a4f; background:rgba(63,167,116,.14); border-color:rgba(63,167,116,.3); }
+.br-mark.maybe { color:#a06a1f; background:rgba(224,138,60,.14); border-color:rgba(224,138,60,.3); }
+.br-mark.ignored { color:var(--dsw-alias-label-secondary); border-color:var(--dsw-alias-border-l1); }
+.br-quick { display:flex; gap:4px; justify-content:flex-end; }
+.br-quick button { height:22px; padding:0 7px; white-space:nowrap; border-radius:6px; border:1px solid var(--dsw-alias-border-l1); background:var(--dsw-alias-bg-base); color:var(--dsw-alias-label-secondary); font-size:11px; cursor:pointer; }
+.br-quick button:hover { color:var(--dsw-alias-label-primary); border-color:var(--dsw-alias-border-l2); }
+.br-quick button[data-on="1"] { color:#2f7a4f; border-color:rgba(63,167,116,.45); background:rgba(63,167,116,.1); }
+.br-markbar { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:0 0 4px; }
+.br-markbar .br-btn[data-on="1"] { border-color:rgba(63,167,116,.5); color:#2f7a4f; background:rgba(63,167,116,.1); }
+.br-markbar .br-btn[data-warn="1"] { border-color:rgba(224,138,60,.45); color:#a06a1f; background:rgba(224,138,60,.1); }
 .br-tabs { display:flex; gap:2px; padding:0 20px; border-bottom:1px solid var(--dsw-alias-border-l1); }
 .br-tab { position:relative; padding:8px 10px 9px; border:0; background:none; color:var(--dsw-alias-label-secondary); font-size:12.5px; cursor:pointer; }
 .br-tab[data-on="1"] { color:var(--dsw-alias-label-primary); font-weight:600; }
@@ -138,15 +155,15 @@ window.__ModuleLoader__.load({
 .br-select { height:30px; padding:0 8px; border-radius:7px; border:1px solid var(--dsw-alias-border-l1); background:var(--dsw-alias-bg-layer-1); color:inherit; font-size:12px; cursor:pointer; }
 .br-check { display:inline-flex; align-items:center; gap:5px; font-size:12px; color:var(--dsw-alias-label-secondary); cursor:pointer; user-select:none; }
 .br-list { flex:1; min-height:0; overflow:auto; padding:0 12px 18px; }
-.br-listhead { position:sticky; top:0; z-index:2; display:grid; grid-template-columns:minmax(0,1fr) 88px 104px 96px; gap:8px; padding:7px 10px; background:var(--dsw-alias-bg-base); border-bottom:1px solid var(--dsw-alias-border-l1); font-size:11px; color:var(--dsw-alias-label-secondary); }
-.br-row { display:grid; grid-template-columns:minmax(0,1fr) 88px 104px 96px; gap:8px; align-items:center; width:100%; padding:9px 10px; border:0; border-bottom:1px solid var(--dsw-alias-border-l1); background:none; color:inherit; text-align:left; cursor:pointer; }
+.br-listhead { position:sticky; top:0; z-index:2; display:grid; grid-template-columns:minmax(0,1fr) 106px 108px 92px 92px; gap:8px; padding:7px 10px; background:var(--dsw-alias-bg-base); border-bottom:1px solid var(--dsw-alias-border-l1); font-size:11px; color:var(--dsw-alias-label-secondary); }
+.br-row { display:grid; grid-template-columns:minmax(0,1fr) 106px 108px 92px 92px; gap:8px; align-items:center; width:100%; padding:9px 10px; border:0; border-bottom:1px solid var(--dsw-alias-border-l1); background:none; color:inherit; text-align:left; cursor:pointer; }
 .br-row:hover { background:var(--dsw-alias-bg-layer-1); }
 .br-row[data-on="1"] { background:var(--dsw-alias-bg-layer-2); }
 .br-row[data-gone="1"] { opacity:.5; }
 .br-jobtitle { display:flex; align-items:center; gap:7px; min-width:0; font-size:13px; font-weight:500; }
 .br-jobtitle span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .br-cometa { display:flex; gap:6px; margin-top:2px; font-size:11.5px; color:var(--dsw-alias-label-secondary); overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
-.br-salary { font-size:12.5px; font-weight:600; font-variant-numeric:tabular-nums; color:var(--dsw-alias-label-primary); }
+.br-salary { font-size:12.5px; font-weight:600; font-variant-numeric:tabular-nums; color:var(--dsw-alias-label-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .br-salary small { display:block; font-size:11px; font-weight:400; color:var(--dsw-alias-label-secondary); }
 .br-dir { display:inline-flex; align-items:center; gap:5px; font-size:11.5px; color:var(--dsw-alias-label-secondary); overflow:hidden; white-space:nowrap; }
 .br-dot { width:6px; height:6px; border-radius:50%; flex-shrink:0; }
@@ -222,9 +239,14 @@ window.__ModuleLoader__.load({
 .br-spec p { margin:3px 0 0; font-size:11.5px; color:var(--dsw-alias-label-secondary); }
 .br-warn { color:var(--dsw-alias-state-error-primary); font-size:12px; padding:0 20px 10px; }
 .br[data-layout="narrow"] .br-detail, .br[data-layout="tight"] .br-detail { position:absolute; inset:0; width:100%; z-index:5; box-shadow:-10px 0 28px rgba(16,22,34,.10); }
-.br[data-layout="tight"] .br-stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.br[data-layout="narrow"] .br-row { grid-template-columns:minmax(0,1fr) 106px 92px 92px; }
+.br[data-layout="narrow"] .br-dir { display:none; }
+.br[data-layout="narrow"] .br-listhead { grid-template-columns:minmax(0,1fr) 106px 92px 92px; }
+.br[data-layout="narrow"] .br-listhead .br-dir-head { display:none; }
+.br[data-layout="tight"] .br-quick { display:none; }
+.br[data-layout="tight"] .br-listhead { grid-template-columns:minmax(0,1fr) 106px 88px; }
 .br[data-layout="tight"] .br-listhead { display:none; }
-.br[data-layout="tight"] .br-row { grid-template-columns:minmax(0,1fr) auto; }
+.br[data-layout="tight"] .br-row { grid-template-columns:minmax(0,1fr) 106px 88px; }
 .br[data-layout="tight"] .br-dir { display:none; }
 .br-modal { position:fixed; inset:0; z-index:60; display:flex; align-items:center; justify-content:center; padding:24px; background:rgba(14,18,28,.42); }
 .br-modal-card { width:min(420px,100%); max-height:100%; overflow:auto; box-sizing:border-box; padding:16px 16px 14px; border-radius:12px; border:1px solid var(--dsw-alias-border-l2); background:var(--dsw-alias-bg-layer-1); box-shadow:0 18px 48px rgba(12,16,26,.22); }
@@ -314,41 +336,57 @@ window.__ModuleLoader__.load({
       return { text: job.ageDays === null ? '时间未知' : '较早', tone: 'old' }
     }
 
+    const MARK_META = {
+      applied: { text: '已投' },
+      maybe: { text: '再看看' },
+      ignored: { text: '不想投' },
+    }
+
+    function MarkBadge({ mark }) {
+      const meta = MARK_META[mark]
+      return meta ? h('span', { className: `br-mark ${mark}` }, meta.text) : null
+    }
+
     function activity(job) {
       const text = job.bossActive || ''
-      if (job.activeLevel >= 5) return { text: text || '刚刚活跃', tone: 'live' }
-      if (job.activeLevel === 4) return { text: text || '今日活跃', tone: 'live' }
-      if (job.activeLevel === 3) return { text: text || '3 日内活跃', tone: 'warm' }
-      if (job.activeLevel > 0) return { text: text || '本周活跃', tone: 'cold' }
-      return { text: text || '活跃未知', tone: 'cold' }
+      const level = typeof job.activeLevel === 'number' ? job.activeLevel : 0
+      const days = Math.max(0, job.seenDaysAgo || 0)
+      // 活跃度是采集那一刻的快照，过一天降一级；降到 0 就不能再说人家在线了。
+      if (level < 0) return { text: '活跃未知', tone: 'cold' }
+      if (level >= 5) return { text: text || '刚刚活跃', tone: 'live' }
+      if (level === 4) return { text: days ? `在线 · ${days} 天前` : (text || '今日活跃'), tone: 'live' }
+      if (level === 3) return { text: text || '3 日内活跃', tone: 'warm' }
+      if (level >= 1) return { text: text || '本周活跃', tone: 'cold' }
+      return { text: days ? `${days} 天前活跃` : (text || '活跃未知'), tone: 'cold' }
     }
 
     function Badge({ text, tone }) {
       return h('span', { className: `br-badge ${tone}` }, text)
     }
 
-    function StatCard({ value, label, hint }) {
-      return h('div', { className: 'br-stat' },
-        h('b', null, value),
-        h('span', null, label),
-        hint ? h('i', null, hint) : null)
-    }
-
     function EmptyState({ onGuide }) {
-      const [copied, setCopied] = useState(false)
-      async function copyPrompt() {
-        const ok = await copyText('更新求职雷达')
-        setCopied(ok)
-        setTimeout(() => setCopied(false), 2000)
+      const [collecting, setCollecting] = useState(false)
+      const [hint, setHint] = useState('')
+      async function collectNow() {
+        setCollecting(true)
+        setHint('')
+        try {
+          const result = await call('.collect', {})
+          setHint(result?.busy ? '已经有一轮在跑了，等它跑完再点「刷新」。' : '已开始采集：它自己开浏览器翻页，大约一分钟后点「刷新」看结果。')
+        } catch (cause) {
+          setHint(cause instanceof Error ? cause.message : String(cause))
+        }
+        setCollecting(false)
       }
       return h('div', { className: 'br-empty' },
         h('b', null, '还没有岗位数据'),
-        h('p', null, '求职雷达不会自己去抓 BOSS —— 由我在对话里用浏览器采集，再把结果存进来。第一次用先登录 BOSS，之后一句「更新求职雷达」就能跑一轮。'),
+        h('p', null, '第一次用先在右上角登录 BOSS。之后点下面的「现在采一轮」就行——不点也行，它默认每天 08:30 自己跑一轮。'),
         h('div', { style: { display: 'flex', gap: '8px', marginTop: '4px' } },
-          h('button', { className: 'br-btn primary', onClick: copyPrompt }, copied ? '已复制，去对话里粘贴' : '复制：更新求职雷达'),
-          h('button', { className: 'br-btn', onClick: onGuide }, '看采集说明')))
+          h('button', { className: 'br-btn primary', onClick: collectNow, disabled: collecting }, collecting ? '采集中…' : '现在采一轮'),
+          h('button', { className: 'br-btn', onClick: onGuide }, '看采集说明')),
+        hint ? h('p', { style: { marginTop: '8px', fontSize: '12px', opacity: .75 } }, hint) : null)
     }
-    function JobDetail({ job, onClose, onPrev, onNext, hasPrev, hasNext }) {
+    function JobDetail({ job, onClose, onPrev, onNext, hasPrev, hasNext, onMark }) {
       const bodyRef = useRef(null)
       const fresh = freshness(job)
       const act = activity(job)
@@ -388,6 +426,17 @@ window.__ModuleLoader__.load({
         job.status === 'gone' ? Badge({ text: '已下架', tone: 'month' }) : null,
         job.match ? Badge({ text: `匹配 ${job.match}`, tone: 'week' }) : null)
 
+      const markbar = onMark
+        ? h('div', { className: 'br-markbar' },
+          h('button', { className: 'br-btn', 'data-on': job.mark === 'applied' ? '1' : '0', onClick: () => onMark(job.id, job.mark === 'applied' ? '' : 'applied') },
+            job.mark === 'applied' ? '✓ 已投' : '标为已投'),
+          h('button', { className: 'br-btn', 'data-warn': job.mark === 'maybe' ? '1' : '0', onClick: () => onMark(job.id, job.mark === 'maybe' ? '' : 'maybe') },
+            job.mark === 'maybe' ? '✓ 再看看' : '再看看'),
+          h('button', { className: 'br-btn', onClick: () => onMark(job.id, job.mark === 'ignored' ? '' : 'ignored') },
+            job.mark === 'ignored' ? '✓ 不想投' : '不想投'),
+          h('span', { className: 'br-quiet', style: { fontSize: '11.5px', color: 'var(--dsw-alias-label-secondary)' } }, '不想投的会从岗位列表里移走'))
+        : null
+
       const salary = h('div', { className: 'br-dp-salary' },
         h('b', null, job.salary || '薪资未提供'),
         salaryHint ? h('span', null, salaryHint) : null)
@@ -415,6 +464,7 @@ window.__ModuleLoader__.load({
           : h('div', { className: 'br-dp-jd empty' }, '这条岗位还没有抓到 JD。再采一轮，或者去 BOSS 上打开看。'))
 
       const main = h('div', { className: 'br-dp-main' },
+        markbar,
         badges,
         salary,
         meta,
@@ -430,7 +480,7 @@ window.__ModuleLoader__.load({
             kv(['首次发现', job.firstSeenAt ? `${shortDate(job.firstSeenAt)} · ${dayText(job.firstSeenAt)}` : '—']),
             kv(['最近确认', job.lastSeenAt ? `${shortDate(job.lastSeenAt)} · ${dayText(job.lastSeenAt)}` : '—']),
             kv(['出现次数', `${job.seenCount || 1} 次`]),
-            kv(['薪资区间', job.salaryLow ? `${job.salaryLow}${job.salaryHigh ? `–${job.salaryHigh}` : ''}K` : '—']))),
+            kv(['挂了多久', job.ageDays === null ? '—' : `${job.ageDays} 天`]))),
         h('div', { className: 'br-dp-note' }, '「首次发现」是插件第一次看到这条岗位的时间 —— BOSS 不提供发布时间，两者要一起看：既新、招聘者又在线的，最值得先聊。'))
 
       return h('div', { className: 'br-dp' },
@@ -440,8 +490,8 @@ window.__ModuleLoader__.load({
     }
 
 
-    function JobsView({ data, onGuide }) {
-      const [filters, setFilters] = useState({ q: '', city: '', direction: '', active: '', gone: false })
+    function JobsView({ data, onGuide, view = 'all', onMark }) {
+      const [filters, setFilters] = useState({ q: '', city: '', direction: '', match: '', sort: 'active', gone: false })
       const [selectedId, setSelectedId] = useState(null)
       const jobs = data.jobs || []
       const specs = data.specs || []
@@ -454,38 +504,55 @@ window.__ModuleLoader__.load({
 
       const filtered = useMemo(() => {
         const keyword = filters.q.trim().toLowerCase()
-        const minLevel = filters.active ? ACTIVE_LABELS[filters.active] : -1
+        const minMatch = filters.match ? Number(filters.match) : 0
         return jobs.filter(job => {
-          if (!filters.gone && job.status !== 'active') return false
+          if (view === 'applied' && job.mark !== 'applied') return false
+          if (view === 'ignored' && job.mark !== 'ignored') return false
+          if (view === 'all') {
+            // 不想投的从主列表里消失，去「不想投」那栏找
+            if (job.mark === 'ignored') return false
+            if (!filters.gone && job.status !== 'active') return false
+          }
           if (filters.city && job.city !== filters.city) return false
           if (filters.direction && job.direction !== filters.direction) return false
-          if (filters.active && job.activeLevel < minLevel) return false
+          if (minMatch && job.match < minMatch) return false
           if (keyword) {
             const text = [job.title, job.company, job.jd, (job.skills || []).join(' ')].join(' ').toLowerCase()
             if (!text.includes(keyword)) return false
           }
           return true
         })
-      }, [jobs, filters])
+      }, [jobs, filters, view])
 
-      const selected = filtered.find(job => job.id === selectedId) || jobs.find(job => job.id === selectedId) || null
+      const list = useMemo(() => {
+        const mid = job =>
+          typeof job.salaryLow === 'number' ? (typeof job.salaryHigh === 'number' ? (job.salaryLow + job.salaryHigh) / 2 : job.salaryLow) : -1
+        if (filters.sort === 'salary') return [...filtered].sort((a, b) => mid(b) - mid(a))
+        if (filters.sort === 'new') return [...filtered].sort((a, b) => (b.firstSeenAt || 0) - (a.firstSeenAt || 0))
+        return filtered
+      }, [filtered, filters.sort])
+
+      const selected = list.find(job => job.id === selectedId) || jobs.find(job => job.id === selectedId) || null
 
       if (!jobs.length) return h(EmptyState, { onGuide })
 
       function update(patch) { setFilters(prev => ({ ...prev, ...patch })) }
 
       if (selected) {
-        const index = filtered.findIndex(job => job.id === selected.id)
+        const index = list.findIndex(job => job.id === selected.id)
         return h('div', { className: 'br-body' },
           h(JobDetail, {
             job: selected,
+            onMark,
             onClose: () => setSelectedId(null),
             hasPrev: index > 0,
-            hasNext: index >= 0 && index < filtered.length - 1,
-            onPrev: () => { if (index > 0) setSelectedId(filtered[index - 1].id) },
-            onNext: () => { if (index >= 0 && index < filtered.length - 1) setSelectedId(filtered[index + 1].id) },
+            hasNext: index >= 0 && index < list.length - 1,
+            onPrev: () => { if (index > 0) setSelectedId(list[index - 1].id) },
+            onNext: () => { if (index >= 0 && index < list.length - 1) setSelectedId(list[index + 1].id) },
           }))
       }
+
+      const mark = (id, value) => { if (onMark) onMark(id, value) }
 
       return h('div', { className: 'br-body' },
         h('div', { className: 'br-main' },
@@ -499,42 +566,66 @@ window.__ModuleLoader__.load({
             h('select', { className: 'br-select', value: filters.direction, onChange: event => update({ direction: event.target.value }) },
               h('option', { value: '' }, '全部方向'),
               allDirections.map(direction => h('option', { key: direction, value: direction }, direction))),
-            h('select', { className: 'br-select', value: filters.active, onChange: event => update({ active: event.target.value }) },
-              h('option', { value: '' }, '活跃不限'),
-              Object.keys(ACTIVE_LABELS).map(label => h('option', { key: label, value: label }, `${label}活跃`))),
+            h('select', { className: 'br-select', value: filters.match, onChange: event => update({ match: event.target.value }), title: '匹配分只当门槛，不参与排序' },
+              h('option', { value: '' }, '匹配不限'),
+              h('option', { value: '70' }, '匹配 70+'),
+              h('option', { value: '80' }, '匹配 80+')),
+            h('select', { className: 'br-select', value: filters.sort, onChange: event => update({ sort: event.target.value }) },
+              h('option', { value: 'active' }, '活跃优先'),
+              h('option', { value: 'salary' }, '薪资优先'),
+              h('option', { value: 'new' }, '最新入库')),
             h('label', { className: 'br-check' },
               h('input', { type: 'checkbox', checked: filters.gone, onChange: event => update({ gone: event.target.checked }) }),
               '含已下架')),
           h('div', { className: 'br-list' },
             h('div', { className: 'br-listhead' },
-              h('span', null, `岗位 · ${filtered.length} 条`),
+              h('span', null, `${view === 'applied' ? '已投' : view === 'ignored' ? '不想投' : '岗位'} · ${list.length} 条`),
               h('span', null, '薪资'),
-              h('span', null, '方向'),
-              h('span', { style: { textAlign: 'right' } }, '活跃 / 新旧')),
-            filtered.length === 0
-              ? h('div', { className: 'br-empty' }, h('b', null, '没有符合条件的岗位'), h('p', null, '放宽筛选看看，或者让 agent 再采一轮。'))
-              : filtered.map(job => {
+              h('span', { className: 'br-dir-head' }, '方向'),
+              h('span', { className: 'br-sig-head', style: { textAlign: 'right' } }, '活跃 / 标记'),
+              h('span', null, '')),
+            list.length === 0
+              ? h('div', { className: 'br-empty' }, h('b', null, '没有符合条件的岗位'), h('p', null, '放宽筛选看看，或者让我再采一轮。'))
+              : list.map(job => {
                 const act = activity(job)
                 const fresh = freshness(job)
-                return h('button', {
+                const isNew = fresh.tone === 'new'
+                const openJob = () => setSelectedId(job.id === selectedId ? null : job.id)
+                return h('div', {
                   key: job.id,
                   className: 'br-row',
+                  role: 'button',
+                  tabIndex: 0,
                   'data-on': job.id === selectedId ? '1' : '0',
                   'data-gone': job.status === 'gone' ? '1' : '0',
-                  onClick: () => setSelectedId(job.id === selectedId ? null : job.id),
+                  'data-mark': job.mark || '',
+                  onClick: openJob,
+                  onKeyDown: event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openJob() } },
                 },
                   h('div', { style: { minWidth: 0 } },
                     h('div', { className: 'br-jobtitle' },
                       job.salaryLow >= 30 ? h('span', { className: 'br-dot', style: { background: '#3fa774' } }) : null,
                       h('span', null, job.title)),
                     h('div', { className: 'br-cometa' }, [job.company, job.city, job.experience].filter(Boolean).join(' · '))),
-                  h('div', { className: 'br-salary' }, job.salary || '—', h('small', null, `匹配 ${job.match ?? '—'}`)),
+                  h('div', { className: 'br-salary' }, job.salary || '—',
+                    isNew ? h('small', null, '刚入库') : null),
                   h('div', { className: 'br-dir' },
                     h('span', { className: 'br-dot', style: { background: DIRECTION_TONES[job.direction] || DIRECTION_TONES['其他'] } }),
                     job.direction || '其他'),
                   h('div', { className: 'br-signals' },
-                    Badge({ text: act.text, tone: act.tone }),
-                    Badge({ text: fresh.text, tone: fresh.tone })))
+                    job.mark ? MarkBadge({ mark: job.mark }) : null,
+                    Badge({ text: act.text, tone: act.tone })),
+                  h('div', { className: 'br-quick' },
+                    h('button', {
+                      'data-on': job.mark === 'applied' ? '1' : '0',
+                      title: job.mark === 'applied' ? '取消已投' : '标为已投',
+                      onClick: event => { event.stopPropagation(); mark(job.id, job.mark === 'applied' ? '' : 'applied') },
+                    }, '投'),
+                    h('button', {
+                      'data-on': job.mark === 'ignored' ? '1' : '0',
+                      title: job.mark === 'ignored' ? '取消不想投' : '不想投，从列表里移走',
+                      onClick: event => { event.stopPropagation(); mark(job.id, job.mark === 'ignored' ? '' : 'ignored') },
+                    }, '不投')))
               }))))
     }
 
@@ -816,6 +907,7 @@ window.__ModuleLoader__.load({
       const [uiSaving, setUiSaving] = useState(false)
       const [uiError, setUiError] = useState('')
       const [loginOpen, setLoginOpen] = useState(false)
+      const [collecting, setCollecting] = useState(false)
       const rootRef = useRef(null)
       const [width, setWidth] = useState(0)
 
@@ -882,10 +974,46 @@ window.__ModuleLoader__.load({
       }
 
       const stats = data?.stats
-      const lastRunText = stats?.lastRunAt ? `上次采集 ${shortDate(stats.lastRunAt)} ${new Date(stats.lastRunAt).toTimeString().slice(0, 5)}（${dayText(stats.lastRunAt)}）` : '还没有采集过'
-      const sub = stats
-        ? `${lastRunText}　·　在招 ${stats.active} 条 / 库内 ${stats.total} 条`
-        : error || '读取中…'
+      const auto = data?.settings?.auto || {}
+      const marks = stats?.marks || {}
+      const staleDays = stats?.lastRunDays
+      const lastRunText = stats?.lastRunAt
+        ? `${shortDate(stats.lastRunAt)} ${new Date(stats.lastRunAt).toTimeString().slice(0, 5)}`
+        : ''
+      const sub = stats?.total
+        ? `在招 ${stats.active} 条 · 库内 ${stats.total} 条`
+        : (error || '读取中…')
+
+      const saveAuto = async patch => {
+        try {
+          const result = await call('.auto', patch)
+          setData(prev => (prev ? { ...prev, settings: { ...prev.settings, auto: result.auto } } : prev))
+        } catch (cause) {
+          setError(cause instanceof Error ? cause.message : String(cause))
+        }
+      }
+
+      const markJob = async (id, value) => {
+        setData(prev => (prev ? { ...prev, jobs: prev.jobs.map(job => (job.id === id ? { ...job, mark: value } : job)) } : prev))
+        try {
+          await call('.mark', { id, mark: value })
+          refresh()
+        } catch (cause) {
+          setError(cause instanceof Error ? cause.message : String(cause))
+        }
+      }
+
+      const collectNow = async () => {
+        setCollecting(true)
+        setError('')
+        try {
+          await call('.collect', { force: false })
+          setTimeout(() => { refresh().finally(() => setCollecting(false)) }, 45000)
+        } catch (cause) {
+          setError(cause instanceof Error ? cause.message : String(cause))
+          setCollecting(false)
+        }
+      }
 
       const layout = width > 0 && width < 680 ? 'tight' : (width > 0 && width < 920 ? 'narrow' : 'wide')
       return h('div', { className: 'br', ref: rootRef, 'data-layout': layout },
@@ -906,8 +1034,7 @@ window.__ModuleLoader__.load({
               }, h('i', { className: 'br-dot' }), label)
             })(),
             h('button', { className: 'br-btn ghost', onClick: openUi, title: '换个名字，免得同事瞄一眼就知道你在看机会' }, '换个名字'),
-            h('button', { className: 'br-btn', onClick: refresh, disabled: loading }, loading ? '刷新中…' : '刷新'),
-            h('button', { className: 'br-btn primary', onClick: () => setTab('runs') }, '怎么采集'))),
+            h('button', { className: 'br-btn', onClick: refresh, disabled: loading }, loading ? '刷新中…' : '刷新'))),
         data?.settings && data.settings.login && data.settings.login.ok !== true
           ? h('div', { className: 'br-banner' },
             h('i', { className: 'br-dot', style: { color: 'var(--dsw-alias-state-warn-primary)' } }),
@@ -916,28 +1043,47 @@ window.__ModuleLoader__.load({
               h('span', null, '登录只需要一次，之后采集都直接用这个账号。')),
             h('button', { className: 'br-btn primary', onClick: () => setLoginOpen(true) }, '去登录'))
           : null,
-        h('div', { className: 'br-stats' },
-          StatCard({ value: stats ? stats.active : '—', label: '在招岗位', hint: stats ? `其中已下架 ${stats.gone}` : '' }),
-          StatCard({ value: stats ? stats.fresh7 : '—', label: '近 7 天新发现', hint: '按首次入库时间算' }),
-          StatCard({ value: stats && stats.total ? `${stats.hotShare}%` : '—', label: '今日活跃占比', hint: '招聘者今日在线' }),
-          StatCard({ value: stats && stats.medianSalary ? `${stats.medianSalary}K` : '—', label: '薪资中位数', hint: '月薪，不含年终奖' })),
+        h('div', { className: 'br-summary' },
+          stats?.total
+            ? h('span', null,
+              '今天新增 ', h('b', null, stats.todayNew || 0), ' 条 · 采集时 HR 在线 ', h('b', null, stats.hotToday || 0), ' 条',
+              h('span', { className: 'br-quiet' }, ` · 上次采集 ${lastRunText || '—'}`),
+              staleDays >= 1 ? h('span', { className: 'br-stale' }, ` · 数据是 ${staleDays} 天前的`) : null)
+            : h('span', { className: 'br-quiet' }, '还没有采集过：先登录 BOSS，再点右侧「重新采集」，之后它会每天自己跑。'),
+          h('span', { className: 'br-spacer' }),
+          h('div', { className: 'br-auto' },
+            h('span', null, auto.enabled ? '每天自动采' : '自动采集已暂停'),
+            h('input', {
+              className: 'br-time',
+              type: 'time',
+              value: auto.time || '08:30',
+              disabled: !auto.enabled,
+              title: '每天几点自己采一轮',
+              onChange: event => saveAuto({ time: event.target.value }),
+            }),
+            h('button', { className: 'br-btn ghost', onClick: () => saveAuto({ enabled: !auto.enabled }) }, auto.enabled ? '暂停' : '开启')),
+          h('button', { className: 'br-btn primary', onClick: collectNow, disabled: collecting, title: '插件自己开浏览器采一轮，不用去对话里说' },
+            collecting ? '采集中…' : '重新采集')),
         h('div', { className: 'br-tabs' },
-          [['jobs', '岗位', stats?.active], ['runs', '采集记录', stats?.runCount], ['specs', '关注条件', data?.specs?.length]]
+          [['jobs', '岗位', stats ? Math.max(0, (stats.active || 0) - (marks.ignored || 0)) : 0], ['applied', '已投', marks.applied], ['ignored', '不想投', marks.ignored]]
             .map(([key, label, count]) => h('button', {
               key,
               className: 'br-tab',
               'data-on': tab === key ? '1' : '0',
               onClick: () => setTab(key),
-            }, label, count ? h('em', null, count) : null))),
+            }, label, count ? h('em', null, count) : null)),
+          h('div', { className: 'br-tabside' },
+            h('button', { onClick: () => setTab('specs'), style: tab === 'specs' ? { color: 'var(--dsw-alias-label-primary)' } : null }, '关注条件', data?.specs?.length ? h('em', null, data.specs.length) : null),
+            h('button', { onClick: () => setTab('runs'), style: tab === 'runs' ? { color: 'var(--dsw-alias-label-primary)' } : null }, '采集记录 / 怎么采集', stats?.runCount ? h('em', null, stats.runCount) : null))),
         error ? h('div', { className: 'br-warn', style: { paddingTop: '10px' } }, error) : null,
         loading && !data
           ? h('div', { className: 'br-empty' }, h('b', null, '正在读取…'))
-          : tab === 'jobs'
-            ? h(JobsView, { data: data || { jobs: [], specs: [] }, onGuide: () => setTab('runs') })
+          : tab === 'jobs' || tab === 'applied' || tab === 'ignored'
+            ? h(JobsView, { data: data || { jobs: [], specs: [] }, view: tab, onMark: markJob, onGuide: () => setTab('runs') })
             : tab === 'runs'
               ? h(RunsView, { data: data || {} })
               : h(SpecsView, { data: data || { specs: [] }, onChanged: refresh }),
-        loginOpen
+      loginOpen
           ? h('div', { className: 'br-modal', onMouseDown: event => { if (event.target === event.currentTarget) setLoginOpen(false) } },
             h('div', { className: 'br-modal-card wide' },
               h(LoginBox, {
