@@ -4,7 +4,7 @@ window.__ModuleLoader__.load({
     const { createElement: h, useCallback, useEffect, useMemo, useRef, useState } = require('react')
     const panel = 'boss-radar'
     const API = '/api/boss-radar'
-    const DEFAULT_LABEL = '求职雷达'
+    const DEFAULT_LABEL = '资料库'
     const LABEL_PRESETS = ['行业情报', '资料库', '收藏夹', '工作台', '学习笔记', '数据看板']
 
     let uiLabel = DEFAULT_LABEL
@@ -1098,7 +1098,7 @@ window.__ModuleLoader__.load({
           ? h('div', { className: 'br-modal', onMouseDown: event => { if (event.target === event.currentTarget) setUiOpen(false) } },
             h('div', { className: 'br-modal-card' },
               h('h2', null, '换个名字'),
-              h('div', { className: 'br-sub' }, '开会、投屏，或者同事路过瞄一眼的时候，左侧栏写着「求职雷达」等于把「我在看机会」摆在脸上。换个「行业情报」「资料库」这样的日常功能名，看着是个正经工具，功能和数据一样都不少。'),
+              h('div', { className: 'br-sub' }, '开会、投屏，或者同事路过瞄一眼的时候，左侧栏写着「求职雷达」等于把「我在看机会」摆在脸上。默认名字是「资料库」，想更隐蔽可以换成「行业情报」「学习笔记」这类日常功能名，看着就是个正经工具，功能和数据一样都不少。'),
               h('div', { className: 'br-field' },
                 h('label', null, '左侧栏显示的名字'),
                 h('input', {

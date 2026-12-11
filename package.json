@@ -1,6 +1,6 @@
 {
   "name": "dsh-plugin-boss-radar",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "private": false,
   "description": "DSH 插件：求职雷达——用本机 Chrome 采集 BOSS 直聘岗位，按方向归类，标出首次发现与 HR 活跃度（macOS/Windows/Linux）",
   "type": "module",

@@ -17,10 +17,10 @@ https://ashuai365.github.io/dsh-plugin-boss-radar/market/index.json
 也可以直接用 git 装，把版本号换成想装的 tag：
 
 ```sh
-dsh plugin --profile desktop add git+https://github.com/ashuai365/dsh-plugin-boss-radar.git#v0.3.0
+dsh plugin --profile desktop add git+https://github.com/ashuai365/dsh-plugin-boss-radar.git#v0.3.1
 ```
 
-当前版本 **0.3.0**（macOS / Windows / Linux），装完左侧栏显示「求职雷达」。用 `#v0.1.0`、`#v0.1.1` 这些旧 tag 装的话，显示的还是旧名字「招聘雷达」，也不带 Windows 支持——插件显示名和能力都跟着版本走，跟市场索引里指哪一版无关。可用版本见 [tag 列表](https://github.com/ashuai365/dsh-plugin-boss-radar/tags) / [Releases](https://github.com/ashuai365/dsh-plugin-boss-radar/releases)。
+当前版本 **0.3.1**（macOS / Windows / Linux），装完左侧栏默认显示「资料库」（可改）。用 `#v0.1.0`、`#v0.1.1` 这些旧 tag 装的话，显示的还是旧名字「招聘雷达」，也不带 Windows 支持——插件显示名和能力都跟着版本走，跟市场索引里指哪一版无关。可用版本见 [tag 列表](https://github.com/ashuai365/dsh-plugin-boss-radar/tags) / [Releases](https://github.com/ashuai365/dsh-plugin-boss-radar/releases)。
 
 ## 它怎么工作
 
@@ -58,7 +58,7 @@ BOSS 直聘本身**不提供职位发布时间**。插件用两件事代替：
 
 ## 面板
 
-左侧栏点雷达图标进入「求职雷达」：
+左侧栏点雷达图标进入「资料库」：
 
 首屏只有一句话：**今天新增几条、其中几条 HR 采集时在线、上次采集是什么时候**。数据放旧了会直接标红提醒，别拿六天前的「在线」当今天。
 
@@ -86,7 +86,7 @@ BOSS 直聘本身**不提供职位发布时间**。插件用两件事代替：
 
 登录状态记在 `store.json` 的 `settings.login`（`checkedAt / ok / name / reason`）。被拦时 agent 会停在这一步等你，不会自己在那儿翻页等，也不会去试 cookie 或接口绕过登录。
 
-右上角「换个名字」就是菜单伪装：开会投屏、或者同事路过瞄一眼时，左侧栏写着「求职雷达」等于把「我在看机会」摆在脸上，改成「行业情报」「资料库」「学习笔记」这类日常功能名，看着就像个正经工具。可以分别设左侧栏名字和页面标题，存在 `store.json` 的 `settings.label/title` 里，重启后仍然生效；点「恢复默认」就换回来。它只改显示名，图标、数据、工具都不变。
+右上角「换个名字」就是菜单伪装：开会投屏、或者同事路过瞄一眼时，左侧栏写着「求职雷达」等于把「我在看机会」摆在脸上，所以默认名字是「资料库」；想更隐蔽就换成「行业情报」「学习笔记」这类日常功能名，看着就像个正经工具。可以分别设左侧栏名字和页面标题，存在 `store.json` 的 `settings.label/title` 里，重启后仍然生效；点「恢复默认」就换回来。它只改显示名，图标、数据、工具都不变。
 
 ## 给 agent 的工具
 

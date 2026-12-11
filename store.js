@@ -287,7 +287,7 @@ export function defaultSpec(at = Date.now()) {
   }
 }
 
-export const DEFAULT_LABEL = '求职雷达'
+export const DEFAULT_LABEL = '资料库'
 
 export const DEFAULT_AUTO = { enabled: true, time: '08:30' }
 
